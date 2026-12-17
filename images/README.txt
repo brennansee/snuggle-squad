@@ -1,11 +1,11 @@
-SNUGGEROO artwork.
+SNUGGAROOS artwork.
 
-  images/characters/<name>.png        The seven Snuggeroos, full size, transparent background
+  images/characters/<name>.png        The seven Snuggaroos, full size, transparent background
   images/characters/web/<name>.webp   560px-wide copies the website uses (fast to load)
       baby-blanky, snack-attack, peek, story-roary, jumpin-jammies, nighty-light, boo
 
   To make these from new green-screen art, put the PNGs in ~/Downloads/snuggeroo characters/
-  and run:  python3 tools/snuggeroo-cutouts.py      (needs: pip install opencv-python-headless numpy)
+  and run:  python3 tools/snuggaroos-cutouts.py      (needs: pip install opencv-python-headless numpy)
   That also refreshes the Peek and Boo pictures used by the Peek-a-Boo game (images/pillow-game/).
 
   images/pillow-patch.png             About page illustration

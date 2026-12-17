@@ -1,4 +1,4 @@
-"""Cut the SNUGGEROO characters out of their green screens (OpenCV).
+"""Cut the SNUGGAROOS characters out of their green screens (OpenCV).
 
 Reads   ~/Downloads/snuggeroo characters/<name>.png   (art on a #00FF00 green screen)
 Writes  images/characters/<name>.png                   (full size, transparent, trimmed)
@@ -19,8 +19,8 @@ How the key works:
      their colour).
 
     pip install opencv-python-headless numpy
-    python3 tools/snuggeroo-cutouts.py                 # all seven
-    python3 tools/snuggeroo-cutouts.py peek boo        # just these
+    python3 tools/snuggaroos-cutouts.py                 # all seven
+    python3 tools/snuggaroos-cutouts.py peek boo        # just these
 """
 import sys
 from pathlib import Path

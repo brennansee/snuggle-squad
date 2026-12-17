@@ -1,7 +1,7 @@
 /* ==========================================================
-   SNUGGEROO — styles for the inside pages and games
+   SNUGGAROOS — styles for the inside pages and games
    Deep bedtime purple, warm gold and white, in soft rounded Nunito
-   (matching the homepage's css/snuggeroo.css).
+   (matching the homepage's css/snuggaroos.css).
    Change colours in :root to retheme.
    ========================================================== */
 
@@ -1108,7 +1108,7 @@ a.hud-pill:hover, button.hud-pill:hover { transform: translateY(-2px); }
 .night .site-header .nav a.nav-cta { background: linear-gradient(180deg, #ffe596, #ffb547); color: #4a1340; }
 .night .site-header .nav-toggle { background: rgba(255, 214, 120, 0.2); color: #ffe9a8; }
 
-/* About: the "What makes a Snuggeroo" cards, glassy with a hint of their own colour */
+/* About: the "What makes a Snuggaroo" cards, glassy with a hint of their own colour */
 .night .feature {
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
   border: 1px solid rgba(255, 214, 120, 0.22); border-top: 4px solid var(--tint);
@@ -1226,7 +1226,7 @@ a.hud-pill:hover, button.hud-pill:hover { transform: translateY(-2px); }
 }
 
 /* ==========================================================
-   Characters page: the Snuggeroo crew cards
+   Characters page: the Snuggaroo crew cards
    (3 – 2 – 2 on desktop, 2 across on tablets, 1 on phones)
    ========================================================== */
 .crew-cards { list-style: none; margin: 1rem auto 0; padding: 0; display: grid; gap: clamp(1.25rem, 3vw, 2rem); grid-template-columns: 1fr; max-width: 440px; }
@@ -1335,3 +1335,6 @@ a.hud-pill:hover, button.hud-pill:hover { transform: translateY(-2px); }
 @media (min-width: 761px) {
   .game-picks > li:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - clamp(1.25rem, 3vw, 2rem) / 2); }
 }
+
+/* very small phones: keep the logo and the menu button on one row */
+@media (max-width: 360px) { .site-header .logo { font-size: 1.1rem; gap: 0.3rem; } }

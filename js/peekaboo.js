@@ -277,7 +277,7 @@
     for (const pose of Object.keys(ART.boo)) use(ART.boo[pose], booSVG(pose), (src) => (art.boo[pose] = src));
     for (const item of ITEMS) use(`item-${item.id}.png`, itemSVG(item.id), (src) => (art.items[item.id] = src));
     await Promise.all(jobs);
-    // (the Snuggeroo art has one picture of Peek for every pose, so the dizzy swirl always shows)
+    // (the Snuggaroo art has one picture of Peek for every pose, so the dizzy swirl always shows)
   }
 
   /* ---------- sound ---------- */

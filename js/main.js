@@ -1,4 +1,4 @@
-/* SNUGGEROO — site scripts */
+/* SNUGGAROOS — site scripts */
 
 /* ---------------------------------------------------------
    SIGN-UP SETTINGS
@@ -94,7 +94,7 @@ if (form) {
         });
         if (!res.ok) throw new Error("Request failed");
       } else {
-        console.info("[Snuggeroo] No SIGNUP_ENDPOINT set — signup not stored:", email);
+        console.info("[Snuggaroos] No SIGNUP_ENDPOINT set — signup not stored:", email);
       }
       form.hidden = true;
       document.querySelector("#signup-success").hidden = false;

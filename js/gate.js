@@ -60,7 +60,7 @@
     gate.innerHTML = `
       <form>
         <div aria-hidden="true" style="font-size:2.6rem">🌙</div>
-        <h1>SNUGGEROO</h1>
+        <h1>SNUGGAROOS</h1>
         <label for="sg-pw">Shhh… what’s the secret password?</label>
         <input id="sg-pw" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required>
         <button type="submit">Let me in</button>

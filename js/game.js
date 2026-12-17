@@ -54,7 +54,7 @@
     boot: ["#8b5cf6", "#7c4dff", "#9d6bff"],
     angry: ["#ff5a5f", "#f2464f"],
   };
-  // The Snuggeroos' paws (+1, one picked at random) and the golden bonus paw (+3):
+  // The Snuggaroos' paws (+1, one picked at random) and the golden bonus paw (+3):
   // paw colour, a deeper shade for the symbol's outline, and the symbol in the middle
   const PAWS = [
     { who: "Story Roary", c: "#5cb6f5", deep: "#1f5fa8", symbol: "moon" },

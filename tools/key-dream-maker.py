@@ -2,7 +2,7 @@
 
 Art on a green screen  images/dream-maker/<name>.png  ->  <name>.webp  (transparent, trimmed, quality 90)
 Dream backgrounds      images/dream-maker/<name>.png  ->  <name>.webp  (straight conversion, quality 85)
-(The Snuggeroos in the game come from images/characters/web/, made by tools/snuggeroo-cutouts.py.)
+(The Snuggaroos in the game come from images/characters/web/, made by tools/snuggaroos-cutouts.py.)
 
 The keying follows tools/key-fears.py: a soft HSV key on the
 background green, with a safeguard so colours far from that green (the dinosaur's leafy

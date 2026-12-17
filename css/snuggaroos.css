@@ -1,5 +1,5 @@
 /* ==========================================================
-   SNUGGEROO — cosy, magical, bedtime world
+   SNUGGAROOS — cosy, magical, bedtime world
    Deep purple night, warm gold, white text, soft round shapes.
    ========================================================== */
 /* homepage-only settings (the header, footer, fonts and page colours come from css/styles.css) */
@@ -32,7 +32,7 @@
 }
 .sg-logo {
   position: relative; z-index: 2;
-  font-size: clamp(3.1rem, 13.5vw, 9.5rem); font-weight: 900; line-height: 0.95; letter-spacing: 0.02em;
+  white-space: nowrap; font-size: clamp(1.8rem, 11.5vw, 9rem); font-weight: 900; line-height: 0.95; letter-spacing: 0.02em;
   color: var(--gold);
   text-shadow:
     0 0 18px rgba(255, 215, 0, 0.55),
