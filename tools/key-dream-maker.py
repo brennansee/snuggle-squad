@@ -2,10 +2,9 @@
 
 Art on a green screen  images/dream-maker/<name>.png  ->  <name>.webp  (transparent, trimmed, quality 90)
 Dream backgrounds      images/dream-maker/<name>.png  ->  <name>.webp  (straight conversion, quality 85)
-The six Boos           images/characters/<name>.png -> images/dream-maker/boos/<name>.webp
-                       (already transparent: just trimmed and shrunk to game size, quality 90)
+(The Snuggeroos in the game come from images/characters/web/, made by tools/snuggeroo-cutouts.py.)
 
-The keying follows tools/remove-green.py and tools/key-fears.py: a soft HSV key on the
+The keying follows tools/key-fears.py: a soft HSV key on the
 background green, with a safeguard so colours far from that green (the dinosaur's leafy
 body, the rainbow's green stripe) stay solid. Edge pixels have the green un-mixed out of
 them so there's no halo. Needs Pillow and NumPy:
@@ -27,8 +26,6 @@ DIR = ROOT / "images/dream-maker"
 ART = {"bed": 1600, "beach-ball": 800, "water-slide": 900, "dinosaur": 800,
        "rainbow": 900, "pizza": 800, "rocket": 700}
 SCENES = ["beach", "space", "jungle", "candy-land"]
-BOOS = ["blanky-boo", "boo-boo", "dreamy-boo", "jammy-boo", "nighty-boo", "snacky-boo"]
-BOO_WIDTH = 640
 
 
 def ramp(x, lo, hi):
@@ -97,18 +94,6 @@ def main(only):
         out = DIR / f"{name}.webp"
         img = Image.open(DIR / f"{name}.png").convert("RGB")
         img.save(out, "WEBP", quality=85, method=6)
-        print(f"{out.relative_to(ROOT)}  {img.width}x{img.height}  {out.stat().st_size // 1024} KB")
-    (DIR / "boos").mkdir(exist_ok=True)
-    for name in BOOS:
-        if only and name not in only:
-            continue
-        rgba = Image.open(ROOT / f"images/characters/{name}.png").convert("RGBA")
-        box = rgba.getchannel("A").point(lambda x: 255 if x > 12 else 0).getbbox()
-        pad = 8
-        box = (max(box[0] - pad, 0), max(box[1] - pad, 0), min(box[2] + pad, rgba.width), min(box[3] + pad, rgba.height))
-        img = resize(rgba.crop(box), BOO_WIDTH)
-        out = DIR / "boos" / f"{name}.webp"
-        img.save(out, "WEBP", quality=90, method=6)
         print(f"{out.relative_to(ROOT)}  {img.width}x{img.height}  {out.stat().st_size // 1024} KB")
 
 

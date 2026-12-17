@@ -10,6 +10,7 @@
   const $ = (id) => document.getElementById(id);
 
   const pillowsEl = $("pb-pillows");
+  const roomEl = $("pb-room");
   const peekEl = $("pb-peek");
   const peekImg = $("pb-peek-img");
   const sayEl = $("pb-say");
@@ -21,6 +22,59 @@
   const ROUNDS = [3, 4, 5, 6];  // pillows per round
   const HINT_AFTER = 2;         // wrong guesses before Boo's ears start peeking out
   const PILLOW_COLORS = ["#ffc6e0", "#c9b6ff", "#a8dcff", "#bff0d3", "#ffe08a", "#ffd0a8"];
+
+  /* ---------- the bedroom, and where things go in it ---------- */
+  // Measured on images/pillow-game/background.jpg, as % of the picture's width and height.
+  // A pillow's spot is where the middle of its bottom edge rests on the bedspread.
+  const PIC = { w: 1792, h: 1344 };
+  const BACK_ROW = { y: 58, w: 13, xs: [53, 67.5, 82] };            // three along the headboard
+  const FRONT_ROW = { y: 76, w: 16, xs: { 1: [67], 2: [57, 77], 3: [48, 65, 82] } };  // the rest further down the bed
+  const ROOM = { backTop: 48, floor: 93 };                          // top of the back pillows; where Peek stands
+
+  function pillowSpots(count) {
+    const spots = BACK_ROW.xs.slice(0, Math.min(3, count)).map((x) => ({ x, y: BACK_ROW.y, w: BACK_ROW.w, z: 1 }));
+    if (count > 3) FRONT_ROW.xs[count - 3].forEach((x) => spots.push({ x, y: FRONT_ROW.y, w: FRONT_ROW.w, z: 2 }));
+    return spots;
+  }
+
+  // Size and place the bedroom so the bed stays in view between the top bar and the bottom of the screen
+  function fitRoom() {
+    const W = stage.clientWidth, H = stage.clientHeight;
+    const hud = stage.querySelector(".game-hud");
+    const hudBottom = hud ? hud.getBoundingClientRect().bottom - stage.getBoundingClientRect().top + 8 : 0;
+    const narrow = W / H < 1;
+    let s, left, top;
+    if (!narrow) {
+      s = Math.max(W / PIC.w, H / PIC.h);                       // fill the screen
+      const w = PIC.w * s, h = PIC.h * s;
+      left = Math.min(0, Math.max(W - w, (W - w) * 0.45));
+      top = (H - h) * 0.85;                                      // keep the floor and the foot of the bed
+      top = Math.max(top, hudBottom - (ROOM.backTop / 100) * h); // back pillows clear of the top bar…
+      top = Math.min(top, H - (ROOM.floor / 100 + 0.02) * h);    // …and Peek's feet on screen
+      top = Math.min(0, Math.max(H - h, top));
+    } else {
+      // tall screens: zoom in on the bed; any space above it shows the blurred copy
+      s = Math.max(W / (PIC.w * 0.53), (H * 0.66) / PIC.h);
+      const w = PIC.w * s, h = PIC.h * s;
+      left = Math.min(0, Math.max(W - w, W / 2 - 0.65 * w));
+      top = H - h;
+    }
+    const w = PIC.w * s, h = PIC.h * s;
+    Object.assign(roomEl.style, { left: `${left}px`, top: `${top}px`, width: `${w}px` });
+    stage.classList.toggle("is-narrow", narrow);
+    pillowsEl.style.setProperty("--pw", `${(BACK_ROW.w / 100) * w}px`);
+
+    // Peek: on the floor beside the bed, or at the foot of the bed when the screen is narrow
+    const seeL = (-left / w) * 100, seeW = (W / w) * 100;
+    let px, py, pwid;
+    if (!narrow) { pwid = 23; px = Math.max(15, seeL + pwid / 2 + 1); py = ROOM.floor; }
+    else { pwid = Math.min(seeW * 0.3, 22); px = seeL + seeW * 0.2; py = 98; }
+    peekEl.style.setProperty("--px", `${px}%`);
+    peekEl.style.setProperty("--py", `${py}%`);
+    peekEl.style.setProperty("--pwid", `${pwid}%`);
+  }
+  window.addEventListener("resize", fitRoom);
+  $("pb-bg").addEventListener("load", fitRoom);
 
   /* ---------- artwork: drop files into images/pillow-game/ ---------- */
   const ART_DIR = "images/pillow-game/";
@@ -63,7 +117,7 @@
   function peekSVG(pose) {
     const skin = "#ffd2b8", suit = "#ff5fae", ink = "#2b1a4a";
     const fallen = pose === "fallen";
-    const dy = fallen ? 26 : 0; // she sits lower when she's landed on her bum
+    const dy = fallen ? 26 : 0; // sits lower after landing on the floor
     const hands = {
       searching: [[84, 94], [116, 94]],
       hmm: [[62, 198], [128, 64]],
@@ -79,7 +133,7 @@
         <path d="M92 114q8 7 16 0" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`,
       hmm: `<g fill="${ink}"><circle cx="86" cy="92" r="5"/><circle cx="114" cy="92" r="5"/></g>
         <path d="M78 80l14 3M122 78l-12 4M90 114q6-4 10 0t10 0" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>
-        <text x="158" y="44" font-family="Fredoka, sans-serif" font-weight="700" font-size="40" fill="#5b2fd6">?</text>`,
+        <text x="158" y="44" font-family="Nunito, sans-serif" font-weight="700" font-size="40" fill="#5b2fd6">?</text>`,
       startled: `<g fill="#fff" stroke="${ink}" stroke-width="2"><circle cx="86" cy="90" r="11"/><circle cx="114" cy="90" r="11"/></g>
         <g fill="${ink}"><circle cx="86" cy="90" r="5"/><circle cx="114" cy="90" r="5"/><ellipse cx="100" cy="116" rx="8" ry="10"/></g>`,
       fallen: `<path d="M80 92a6 6 0 1 1 6 6a3 3 0 1 1 -3-3M108 92a6 6 0 1 1 6 6a3 3 0 1 1 -3-3M90 116q5-5 10 0t10 0" fill="none" stroke="${ink}" stroke-width="2.6" stroke-linecap="round"/>`,
@@ -169,7 +223,7 @@
       <path d="M76 65q3 3 6 0M84 65q3 3 6 0" fill="none" stroke="#3a2350" stroke-width="2" stroke-linecap="round"/>
       <circle cx="44" cy="54" r="25" fill="#c4a8ff" ${OUTLINE}/>
       <path d="M44 54m-4 0a4 4 0 1 1 8 0a8 8 0 1 1-16 0a12 12 0 1 1 24 0a16 16 0 1 1-32 0" fill="none" stroke="#8b5cf6" stroke-width="3" stroke-linecap="round"/>
-      <g fill="#8b5cf6" font-family="Fredoka, sans-serif" font-weight="700"><text x="60" y="26" font-size="12">z</text><text x="68" y="16" font-size="16">Z</text></g>`,
+      <g fill="#8b5cf6" font-family="Nunito, sans-serif" font-weight="700"><text x="60" y="26" font-size="12">z</text><text x="68" y="16" font-size="16">Z</text></g>`,
     toothbrush: `<g transform="rotate(-28 50 50)">
         <rect x="10" y="50" width="62" height="13" rx="6.5" fill="#5cbcff" ${OUTLINE}/>
         <rect x="66" y="46" width="22" height="18" rx="5" fill="#5cbcff" ${OUTLINE}/>
@@ -223,8 +277,7 @@
     for (const pose of Object.keys(ART.boo)) use(ART.boo[pose], booSVG(pose), (src) => (art.boo[pose] = src));
     for (const item of ITEMS) use(`item-${item.id}.png`, itemSVG(item.id), (src) => (art.items[item.id] = src));
     await Promise.all(jobs);
-    // the real fallen pose has its own dizzy swirl, so the drawn one is only for the stand-in
-    stage.classList.toggle("has-peek-art", art.peek.fallen.startsWith(ART_DIR));
+    // (the Snuggeroo art has one picture of Peek for every pose, so the dizzy swirl always shows)
   }
 
   /* ---------- sound ---------- */
@@ -345,6 +398,7 @@
   function buildPillows(count) {
     pillowsEl.textContent = "";
     pillowsEl.dataset.count = count;
+    const spots = pillowSpots(count);
     const items = shuffle(ITEMS).slice(0, count - 1);
     const colors = shuffle(PILLOW_COLORS);
     booAt = Math.floor(Math.random() * count);
@@ -356,6 +410,11 @@
       btn.className = "pb-pillow";
       btn.style.setProperty("--c", colors[i % colors.length]);
       btn.style.setProperty("--d", `${rand(0, 1.5).toFixed(2)}s`);
+      const spot = spots[i];
+      btn.style.setProperty("--x", `${spot.x}%`);
+      btn.style.setProperty("--y", `${spot.y}%`);
+      btn.style.setProperty("--w", `${spot.w}%`);
+      btn.style.setProperty("--z", spot.z);
       btn.setAttribute("aria-label", `Pillow ${i + 1}`);
       btn.dataset.index = i;
 
@@ -363,7 +422,7 @@
       if (isBoo) {
         under = `<img class="pb-boo" src="${art.boo.pop}" alt="">
           <span class="pb-boo-say" aria-hidden="true">BOO!</span>
-          <img class="pb-hint" src="${art.boo.peek}" alt="">`;
+          <span class="pb-hint-box"><img class="pb-hint" src="${art.boo.peek}" alt=""></span>`;
       } else {
         under = `<img class="pb-item" src="${art.items[item.id]}" alt="">`;
       }
@@ -384,7 +443,7 @@
     roundEl.textContent = `Round ${n + 1} of ${ROUNDS.length}`;
     buildPillows(ROUNDS[n]);
     setPeek("searching");
-    say(n === 0 ? "Where's Boo? Tap a pillow!" : "Boo's hiding again! Where could he be?");
+    say(n === 0 ? "Where's Boo? Tap a pillow!" : "Boo's hiding again! Where could Boo be?");
     setState("playing");
     showScreen(null);
     pillowsEl.querySelector(".pb-pillow").focus({ preventScroll: true });
@@ -412,7 +471,7 @@
     if (wrong === HINT_AFTER) startHint();
   }
 
-  // Boo can't help himself: his ears pop up over his pillow every few seconds
+  // Boo can't help it: the top of Boo's head pops up over the pillow every few seconds
   function startHint() {
     const booPillow = pillowsEl.children[booAt];
     const peekOut = () => {
@@ -435,7 +494,7 @@
     btn.setAttribute("aria-label", `Pillow ${booAt + 1}: Boo!`);
     pillowsEl.classList.add("has-found");
 
-    // BOO! … Peek jumps … and lands on her bum while Boo giggles
+    // BOO! … Peek jumps … and tumbles over while Boo giggles
     later(() => { btn.classList.add("is-boo"); sound.boo(); }, 200);
     later(() => { setPeek("startled"); say("EEK!"); }, 350);
     later(() => { setPeek("fallen"); sound.thud(); say("Whoa! Boo, you got me!"); }, 950);
@@ -453,7 +512,7 @@
       $("pb-replay").focus({ preventScroll: true });
       return;
     }
-    $("pb-found-msg").textContent = tries === 1 ? "First try! Super spotting!" : `Found him in ${tries} tries!`;
+    $("pb-found-msg").textContent = tries === 1 ? "First try! Super spotting!" : `Found Boo in ${tries} tries!`;
     sparkle(screens.found.querySelector(".celebrate"), 20, true);
     showScreen("found");
     sound.fanfare();
@@ -484,7 +543,9 @@
   /* ---------- go ---------- */
   const startBtn = $("pb-start");
   startBtn.disabled = true;
+  fitRoom();
   loadArt().then(() => {
+    fitRoom();
     setPeek("searching");
     buildPillows(ROUNDS[0]); // show the first pillows behind the start card
     startBtn.disabled = false;

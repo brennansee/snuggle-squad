@@ -54,16 +54,16 @@
     boot: ["#8b5cf6", "#7c4dff", "#9d6bff"],
     angry: ["#ff5a5f", "#f2464f"],
   };
-  // The Squad's paws (+1, one picked at random) and the golden bonus paw (+3):
+  // The Snuggeroos' paws (+1, one picked at random) and the golden bonus paw (+3):
   // paw colour, a deeper shade for the symbol's outline, and the symbol in the middle
   const PAWS = [
-    { who: "Snugg", c: "#5cb6f5", deep: "#1f5fa8", symbol: "moon" },
-    { who: "Bloom", c: "#ff7ec2", deep: "#b8206f", symbol: "heart" },
-    { who: "Pip",   c: "#9b72f7", deep: "#5b2fd6", symbol: "cloud" },
-    { who: "Ray",   c: "#ff8a3d", deep: "#a8420a", symbol: "sun" },
-    { who: "Ziggy", c: "#4fcf86", deep: "#19744a", symbol: "star" },
+    { who: "Story Roary", c: "#5cb6f5", deep: "#1f5fa8", symbol: "moon" },
+    { who: "Boo", c: "#ff7ec2", deep: "#b8206f", symbol: "heart" },
+    { who: "Peek",  c: "#9b72f7", deep: "#5b2fd6", symbol: "cloud" },
+    { who: "Snack Attack", c: "#ff8a3d", deep: "#a8420a", symbol: "sun" },
+    { who: "Jumpin Jammies", c: "#4fcf86", deep: "#19744a", symbol: "star" },
   ];
-  const GOLD_PAW = { c: "#ffd23f", deep: "#a87400", symbol: "sparkle" }; // brighter and yellower than Ray's orange
+  const GOLD_PAW = { c: "#ffd23f", deep: "#a87400", symbol: "sparkle" }; // brighter and yellower than Snack Attack's orange
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const rand = (a, b) => a + Math.random() * (b - a);

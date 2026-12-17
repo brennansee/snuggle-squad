@@ -1,12 +1,16 @@
-Drop your artwork here. Files appear on the site automatically (placeholders disappear).
+SNUGGEROO artwork.
 
-  images/pillow-patch-hq.jpg         Home page hero (web copy; full-res original is in images/originals/)
-  images/about-pillow-patch.png      About page illustration (optional)
-  images/characters/snugg.png
-  images/characters/bloom.png
-  images/characters/pip.png
-  images/characters/ray.png
-  images/characters/ziggy.png
+  images/characters/<name>.png        The seven Snuggeroos, full size, transparent background
+  images/characters/web/<name>.webp   560px-wide copies the website uses (fast to load)
+      baby-blanky, snack-attack, peek, story-roary, jumpin-jammies, nighty-light, boo
 
-Tips: transparent-background PNG (or WebP) works best; square-ish crops for characters;
-roughly 1000px wide is plenty (keep files under ~300KB for fast mobile loading).
+  To make these from new green-screen art, put the PNGs in ~/Downloads/snuggeroo characters/
+  and run:  python3 tools/snuggeroo-cutouts.py      (needs: pip install opencv-python-headless numpy)
+  That also refreshes the Peek and Boo pictures used by the Peek-a-Boo game (images/pillow-game/).
+
+  images/pillow-patch.png             About page illustration
+  images/fears-game/                  Catch the Fears and Fear Finder (see tools/key-fears.py)
+  images/dream-maker/                 Dream Maker (see tools/key-dream-maker.py)
+  images/mischief/                    Midnight Mischief (the Bed Heads game): cutouts made from
+                                      images/mischief/originals/ by tools/key-mischief.py
+  images/characters/zap.*, zippy.*    The Bed Heads (see tools/key-bedheads.py)

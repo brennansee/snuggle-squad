@@ -1,7 +1,7 @@
 /* ==========================================================
-   The Stuffy Boos — styles
-   Palette pulled from the Pillow Patch art, turned up a notch:
-   bold purples, bright pinks, warm golds, blues and greens.
+   SNUGGEROO — styles for the inside pages and games
+   Deep bedtime purple, warm gold and white, in soft rounded Nunito
+   (matching the homepage's css/snuggeroo.css).
    Change colours in :root to retheme.
    ========================================================== */
 
@@ -20,7 +20,7 @@
   --sun: #ffcc3d;
   --white: #fff;
 
-  --font-display: "Fredoka", "Nunito", system-ui, sans-serif;
+  --font-display: "Nunito", ui-rounded, system-ui, sans-serif;
   --font-body: "Nunito", system-ui, sans-serif;
 
   --radius: 28px;
@@ -182,31 +182,6 @@ p { margin: 0 0 1em; }
 /* On the home page the nav floats over the hero instead of sitting above it */
 .home .site-header { position: fixed; top: 0; left: 0; right: 0; }
 
-/* Frosted glass over the scene; turns solid once you scroll or open the menu */
-.home .header-inner {
-  background: rgba(255, 255, 255, 0.14);
-  -webkit-backdrop-filter: blur(14px) saturate(1.25); backdrop-filter: blur(14px) saturate(1.25);
-  border: 1px solid rgba(255, 255, 255, 0.34);
-  box-shadow: 0 8px 30px rgba(60, 30, 130, 0.12);
-  transition: background 0.4s, box-shadow 0.4s, border-color 0.4s;
-}
-.home .logo { color: #fff; text-shadow: 0 1px 10px rgba(70, 40, 140, 0.4); transition: color 0.4s; }
-.home .nav a { color: #fff; text-shadow: 0 1px 8px rgba(70, 40, 140, 0.35); }
-.home .nav a:hover { background: rgba(255, 255, 255, 0.22); }
-.home .nav a[aria-current="page"] { background: rgba(255, 255, 255, 0.3); }
-.home .nav a.nav-cta { background: var(--pink); color: var(--ink); text-shadow: none; }
-.home .nav-toggle { background: rgba(255, 255, 255, 0.25); color: #fff; }
-
-.home .site-header.scrolled .header-inner,
-.home .site-header.menu-open .header-inner {
-  background: rgba(255, 255, 255, 0.88); border-color: transparent; box-shadow: var(--shadow);
-}
-.home .site-header.scrolled .logo, .home .site-header.menu-open .logo { color: var(--purple-deep); text-shadow: none; }
-.home .site-header.scrolled .nav a, .home .site-header.menu-open .nav a { color: var(--ink); text-shadow: none; }
-.home .site-header.scrolled .nav a:hover, .home .site-header.menu-open .nav a:hover { background: var(--lilac-soft); }
-.home .site-header.scrolled .nav a[aria-current="page"], .home .site-header.menu-open .nav a[aria-current="page"] { background: var(--purple); color: #fff; }
-.home .site-header.scrolled .nav a.nav-cta, .home .site-header.menu-open .nav a.nav-cta { background: var(--pink); }
-.home .site-header.scrolled .nav-toggle, .home .site-header.menu-open .nav-toggle { background: var(--lilac-soft); color: var(--purple-deep); }
 
 .hero {
   position: relative; isolation: isolate; overflow: hidden;
@@ -349,118 +324,6 @@ p { margin: 0 0 1em; }
 }
 .pill:hover { transform: translateY(-4px) rotate(-2deg); }
 
-/* ---------- Character grid ---------- */
-/* Big cards: five across on wide screens, otherwise 3 + 2 (tablets 2 + 2 + 1),
-   with short rows centred. The grid may grow wider than the page column. */
-.char-grid {
-  --card: 282px; --gap: 1.75rem;
-  display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gap);
-  width: min(100vw - 2 * var(--gutter), 3 * var(--card) + 2 * var(--gap));
-  position: relative; left: 50%; translate: -50% 0;
-  list-style: none; padding: 0; margin: 2.5rem 0 0;
-}
-.char-grid > .char-card { flex: 0 1 var(--card); }
-@media (min-width: 1280px) { .char-grid { width: calc(4 * var(--card) + 3 * var(--gap)); } } /* seven cards: 4 + 3 */
-@media (max-width: 720px) {
-  .char-grid { --gap: 1rem; }
-  .char-grid > .char-card { flex-basis: calc(50% - var(--gap) / 2); }
-}
-
-.char-card {
-  position: relative; isolation: isolate; overflow: hidden;
-  background: linear-gradient(to bottom, var(--card-top, #fff), var(--card-bottom, #fff));
-  border: 3px solid var(--card-border, transparent); border-radius: var(--radius);
-  padding: 1.1rem 1.1rem 1.5rem; text-align: center;
-  box-shadow: var(--shadow);
-  transition: transform 0.25s, box-shadow 0.25s;
-}
-.char-card > :not(.card-sky) { position: relative; z-index: 1; }
-.char-card:hover { transform: translateY(-8px) rotate(-1.5deg); box-shadow: 0 16px 36px rgba(91, 47, 214, 0.24); }
-.char-card:nth-child(even):hover { transform: translateY(-8px) rotate(1.5deg); }
-.char-card h3 { margin: 1rem 0 0; color: var(--card-name, var(--purple-deep)); font-weight: 700; font-size: clamp(1.25rem, 4vw, 2rem); }
-.char-trait { margin: 0.3rem 0 0; font-size: clamp(0.9rem, 2.4vw, 1.08rem); font-weight: 600; line-height: 1.4; color: var(--ink); }
-
-/* Per-character colours: light-to-deeper gradient, matching border and picture frame,
-   and a darker name colour that stays readable on the gradient */
-.char-card.tint-blue   { --card-top: #edf7ff; --card-bottom: #c4e4ff; --card-border: #5cb6f5; --tint: #5cb6f5; --card-name: #1f5fa8; --sym-c: #2f6fb8; }
-.char-card.tint-pink   { --card-top: #fff1f8; --card-bottom: #ffcde5; --card-border: #ff7ec2; --tint: #ff7ec2; --card-name: #b8206f; --sym-c: #8b5cf6; }
-.char-card.tint-purple { --card-top: #f4eeff; --card-bottom: #dccbff; --card-border: #9b72f7; --tint: #9b72f7; --card-name: #5b2fd6; --sym-c: #fff; --sym-o: 0.6; }
-.char-card.tint-orange { --card-top: #fff7e6; --card-bottom: #ffdaa8; --card-border: #ff9f3d; --tint: #ff9f3d; --card-name: #a8480a; --sym-c: #e07800; }
-.char-card.tint-green  { --card-top: #edfbf2; --card-bottom: #c3f0d6; --card-border: #4fcf86; --tint: #4fcf86; --card-name: #19744a; --sym-c: #1f9e5c; }
-
-/* Each character's own themed card: a soft radial gradient (lighter or brighter near the
-   picture, settling into the deeper shade where the words sit), text that contrasts with it,
-   and the transparent artwork standing straight on the gradient. */
-.char-card.cc { background: var(--cc-bg); }
-.char-card.cc .art, .char-card.cc .art img { background: transparent; }
-.char-card.cc h3 { color: var(--cc-name); }
-.char-card.cc .char-trait { color: var(--cc-text); }
-/* light cards: dark text */
-.char-card.cc--peek, .char-card.cc--blanky, .char-card.cc--dreamy { --cc-text: var(--ink); }
-/* dark cards: white text, and the floating symbols turn soft white */
-.char-card.cc--booboo, .char-card.cc--snacky, .char-card.cc--jammy, .char-card.cc--nighty {
-  --cc-name: #fff; --cc-text: rgba(255, 255, 255, 0.9); --sym-c: #fff; --sym-o: 0.16;
-}
-
-.char-card.cc--peek {
-  --cc-name: var(--purple-deep);
-  --cc-bg: radial-gradient(ellipse 120% 90% at 50% 30%, #FFD6E8, #E8D6FF);
-}
-/* her picture has a white background: blend it into the gradient (the frame mustn't form its own layer) */
-.char-card.cc--peek > .art { z-index: auto; }
-.cc--peek .art img { mix-blend-mode: multiply; }
-.char-card.cc--booboo {
-  --cc-bg:
-    radial-gradient(circle at 14% 12%, rgba(255, 255, 255, 0.9) 0 1.2px, transparent 2.2px),
-    radial-gradient(circle at 86% 9%, rgba(255, 255, 255, 0.8) 0 1px, transparent 2px),
-    radial-gradient(circle at 78% 34%, rgba(255, 244, 200, 0.85) 0 1.4px, transparent 2.4px),
-    radial-gradient(circle at 9% 46%, rgba(255, 255, 255, 0.7) 0 1px, transparent 2px),
-    radial-gradient(circle at 92% 58%, rgba(255, 255, 255, 0.75) 0 1.2px, transparent 2.2px),
-    radial-gradient(circle at 22% 70%, rgba(255, 244, 200, 0.7) 0 1px, transparent 2px),
-    radial-gradient(circle at 70% 88%, rgba(255, 255, 255, 0.7) 0 1px, transparent 2px),
-    radial-gradient(circle at 34% 92%, rgba(255, 255, 255, 0.6) 0 0.8px, transparent 1.8px),
-    radial-gradient(ellipse 120% 90% at 50% 30%, #1a1a4e, #2d2d7a);
-}
-.char-card.cc--snacky { --cc-bg: radial-gradient(ellipse 120% 90% at 50% 30%, #2d7a6a, #1a4a3a); }
-.char-card.cc--jammy  { --cc-bg: radial-gradient(ellipse 120% 90% at 50% 30%, #FF6EB4, #C2185B); }
-.char-card.cc--blanky {
-  --cc-name: #8a3a00;
-  --cc-bg: radial-gradient(ellipse 120% 90% at 50% 30%, #FFD0A0, #FFB347);
-}
-.char-card.cc--dreamy {
-  --cc-name: #34345e;
-  --cc-bg: radial-gradient(ellipse 120% 90% at 50% 30%, #E8E8F0, #B0B0C8);
-}
-.char-card.cc--nighty {
-  --cc-bg:
-    radial-gradient(circle at 50% 38%, rgba(255, 226, 110, 0.42), rgba(255, 226, 110, 0.12) 30%, transparent 50%),
-    radial-gradient(ellipse 120% 90% at 50% 30%, #2d1b69, #1a0a3e);
-}
-
-/* Floating symbols behind each card's content (js/main.js adds them from data-symbol).
-   They drift behind the picture and the words, so they feel part of the card. */
-.card-sky { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-.card-sym {
-  position: absolute; left: var(--x); top: var(--y); width: var(--s); aspect-ratio: 1; translate: -50% -50%;
-  background: var(--sym-c); opacity: var(--sym-o, 0.18);
-  -webkit-mask: var(--shape) center / contain no-repeat; mask: var(--shape) center / contain no-repeat;
-  animation: sym-float var(--d) ease-in-out var(--del) infinite alternate;
-}
-@keyframes sym-float { from { transform: translateY(5px) rotate(-7deg); } to { transform: translateY(-7px) rotate(7deg); } }
-[data-symbol="moon"]  { --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M16 3.5a9 9 0 1 0 4.6 16A7.6 7.6 0 0 1 16 3.5Z'/%3E%3C/svg%3E"); }
-[data-symbol="heart"] { --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.2 0 3.6 1.2 5.3 3.2 1.7-2 3.1-3.2 5.3-3.2 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21Z'/%3E%3C/svg%3E"); }
-[data-symbol="cloud"] { --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='8' cy='14' r='5'/%3E%3Ccircle cx='13' cy='10' r='6'/%3E%3Ccircle cx='18' cy='14' r='4.5'/%3E%3Crect x='3' y='13' width='19.5' height='6' rx='3'/%3E%3C/svg%3E"); }
-[data-symbol="sun"]   { --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='4.6'/%3E%3Cpath d='M12 1.8v3.6M12 18.6v3.6M1.8 12h3.6M18.6 12h3.6M4.8 4.8l2.5 2.5M16.7 16.7l2.5 2.5M4.8 19.2l2.5-2.5M16.7 7.3l2.5-2.5' stroke='%23000' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E"); }
-[data-symbol="star"]  { --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3L14.53 8.52 20.56 9.22 16.09 13.33 17.29 19.28 12 16.3 6.71 19.28 7.91 13.33 3.44 9.22 9.47 8.52Z' stroke='%23000' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/svg%3E"); }
-
-/* the art has a white background, so crop it square and frame it in the character's colour */
-.char-card .art {
-  aspect-ratio: 1; border-radius: calc(var(--radius) - 8px);
-  background: var(--tint, var(--lilac-soft));
-  padding: 6px; overflow: hidden;
-}
-.char-card .art img { object-fit: cover; background: #fff; border-radius: calc(var(--radius) - 14px); }
-
 .tint-purple { --tint: #b99cff; }
 .tint-pink   { --tint: #ffa0d0; }
 .tint-blue   { --tint: #86ccff; }
@@ -562,14 +425,12 @@ p { margin: 0 0 1em; }
 
 .game-pick__art { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; }
 .game-pick__art--stomp img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; }
-/* the character art has white backgrounds; multiply lets the soft gradient show through */
+/* Peek and Boo, side by side on a soft purple glow */
 .game-pick__art--peek {
-  display: flex; justify-content: center; align-items: flex-end;
-  background: linear-gradient(160deg, #fff8ec, #ffe6f3 60%, #ece3ff);
+  display: flex; justify-content: center; align-items: flex-end; gap: 2%; padding: 6% 8% 0;
+  background: radial-gradient(ellipse 70% 60% at 50% 70%, rgba(190, 140, 255, 0.45), transparent 72%), linear-gradient(160deg, #5e1f55, #4a1745);
 }
-.game-pick__art--peek img { width: 50%; height: 100%; object-fit: cover; mix-blend-mode: multiply; }
-/* the new Peek art is transparent and wider, so show all of her (binoculars included) rather than cropping */
-.game-pick__art--peek img:first-child { height: 94%; object-fit: contain; object-position: 50% 100%; }
+.game-pick__art--peek img { width: 46%; height: 100%; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.45)); }
 /* fears game: dark night sky with transparent WebP fear images */
 .game-pick__art--fears {
   display: flex; justify-content: center; align-items: flex-end; gap: 1rem;
@@ -966,21 +827,23 @@ a.hud-pill:hover, button.hud-pill:hover { transform: translateY(-2px); }
   height: 100vh; height: 100svh;
   -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
 }
-.pb-bg { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 70%; }
+.pb { background: #2a0d22; }
+/* a blurred, dimmed copy of the bedroom behind everything, for any space the picture doesn't cover */
+.pb-bg-fill {
+  position: absolute; inset: -40px; z-index: -3; width: calc(100% + 80px); height: calc(100% + 80px); max-width: none;
+  object-fit: cover; filter: blur(24px) brightness(0.55) saturate(1.1);
+}
+/* the bedroom: positioned and sized over the picture by js/peekaboo.js (see fitRoom) */
+.pb-room { position: absolute; left: 0; top: 0; z-index: 0; width: 100%; aspect-ratio: 1792 / 1344; }
+.pb-bg { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; max-width: none; }
+/* a gentle wash at the top so the menu and score stay easy to read */
 .pb-shade {
-  position: absolute; inset: 0; z-index: -1;
-  background: linear-gradient(to bottom, rgba(104, 70, 184, 0.42) 0%, rgba(140, 100, 214, 0.12) 35%, transparent 60%, rgba(255, 255, 255, 0.18) 100%);
+  position: absolute; inset: 0 0 auto; height: 30%; z-index: 1; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(42, 13, 34, 0.55), transparent);
 }
 
-.pb-stage {
-  position: absolute; inset: 9rem 0 0; z-index: 1;
-  display: grid; grid-template-columns: minmax(170px, 30%) 1fr; align-items: end;
-  max-width: 1300px; margin-inline: auto; padding: 0 var(--gutter) clamp(1rem, 4vh, 2.5rem);
-}
-
-/* ---- Peek ---- */
-/* the real art leaves room round Peek for flying hair and dropped binoculars, so her box is wide */
-.pb-peek { position: relative; justify-self: center; width: clamp(220px, 34vw, 460px); }
+/* ---- Peek, standing on the floor beside the bed (placed by the script) ---- */
+.pb-peek { position: absolute; z-index: 3; left: var(--px, 16%); top: var(--py, 92%); width: var(--pwid, 18%); translate: -50% -100%; pointer-events: none; }   /* taps go through to the pillows */
 .pb-peek img { display: block; width: 100%; transform-origin: 50% 100%; filter: drop-shadow(0 10px 14px rgba(60, 30, 120, 0.3)); }
 .pb-peek[data-pose="searching"] img { animation: pb-bob 2.4s ease-in-out infinite; }
 .pb-peek[data-pose="hmm"] img { animation: pb-tilt 0.5s ease-out; }
@@ -1000,7 +863,7 @@ a.hud-pill:hover, button.hud-pill:hover { transform: translateY(-2px); }
 /* bump! a puff of dust and dizzy stars when she lands */
 .pb-dust {
   position: absolute; left: 50%; bottom: -4%; width: 130%; height: 24%; translate: -50% 0; opacity: 0; pointer-events: none;
-  background: radial-gradient(ellipse at 30% 60%, #fff 0 30%, transparent 62%), radial-gradient(ellipse at 70% 60%, #fff 0 28%, transparent 60%);
+  background: radial-gradient(ellipse closest-side at 32% 60%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.4) 55%, transparent), radial-gradient(ellipse closest-side at 68% 60%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.35) 55%, transparent);
 }
 .pb-peek[data-pose="fallen"] .pb-dust { animation: pb-dust 0.8s ease-out forwards; }
 @keyframes pb-dust { from { opacity: 0.95; scale: 0.3; } to { opacity: 0; scale: 1.3; } }
@@ -1009,7 +872,6 @@ a.hud-pill:hover, button.hud-pill:hover { transform: translateY(-2px); }
   font-size: clamp(1.3rem, 3vw, 2rem); opacity: 0; pointer-events: none;
 }
 .pb-peek[data-pose="fallen"] .pb-dizzy { opacity: 1; animation: pb-dizzy 0.9s ease-in-out infinite alternate; }
-.has-peek-art .pb-dizzy { display: none; } /* the real fallen pose draws its own */
 @keyframes pb-dizzy { from { transform: translateX(-12%) rotate(-12deg); } to { transform: translateX(12%) rotate(12deg); } }
 
 /* speech bubble */
@@ -1024,25 +886,22 @@ a.hud-pill:hover, button.hud-pill:hover { transform: translateY(-2px); }
   content: ""; position: absolute; left: 1.2rem; bottom: -7px; width: 16px; height: 16px; background: inherit; rotate: 45deg;
 }
 .pb-say.is-on { opacity: 1; scale: 1; }
+.pb-say { pointer-events: none; }   /* never in the way of a pillow */
 .pb-peek[data-pose="startled"] .pb-say { translate: 0 -70px; } /* stay clear of her face mid-jump */
 
-/* ---- the pillows, resting on a soft cloud so they stand out from the scene ---- */
-.pb-bed { position: relative; align-self: center; padding: 2rem 1rem; }
-.pb-bed::before {
-  content: ""; position: absolute; inset: 0 -4%; z-index: -1; pointer-events: none;
-  background: radial-gradient(ellipse closest-side, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.45) 60%, transparent);
-}
-.pb-pillows {
-  --pw: clamp(120px, 17vw, 210px); --gap: clamp(0.6rem, 2vw, 1.4rem);
-  display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--gap) * 1.6) var(--gap);
-  max-width: calc(4 * var(--pw) + 3 * var(--gap)); margin-inline: auto;
-}
-.pb-pillows[data-count="5"], .pb-pillows[data-count="6"] { max-width: calc(3 * var(--pw) + 2 * var(--gap)); }
-
+/* ---- the pillows, lying on the bed: each one's bottom-middle sits on its spot (placed by the script) ---- */
+.pb-pillows { position: absolute; inset: 0; z-index: 2; }
 .pb-pillow {
-  position: relative; width: var(--pw); aspect-ratio: 6 / 5; padding: 0; border: 0; background: none;
+  position: absolute; left: var(--x); top: var(--y); width: var(--w); z-index: var(--z, 1);
+  translate: -50% -100%; aspect-ratio: 6 / 5; padding: 0; border: 0; background: none;
   cursor: pointer; font: inherit; border-radius: 30px;
+  transform-origin: 50% 100%;
   animation: pb-breathe 3s ease-in-out var(--d, 0s) infinite;
+}
+/* a soft shadow pressed into the bedspread under each pillow (it stays when the pillow lifts) */
+.pb-pillow::before {
+  content: ""; position: absolute; left: 4%; right: 4%; bottom: -4%; height: 22%; z-index: 0; pointer-events: none;
+  border-radius: 50%; background: radial-gradient(ellipse closest-side, rgba(60, 10, 40, 0.42), rgba(60, 10, 40, 0.18) 60%, transparent);
 }
 .pb-pillow:hover:not(:disabled) .pb-cover { translate: 0 -5px; }
 .pb-pillow:focus-visible { outline: 4px solid #fff; outline-offset: 4px; }
@@ -1050,7 +909,7 @@ a.hud-pill:hover, button.hud-pill:hover { transform: translateY(-2px); }
 @keyframes pb-breathe { 50% { transform: scale(1.03, 0.97); } }
 
 .pb-cover { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; transform-origin: 50% 100%; transition: translate 0.2s; }
-.pb-cover img { display: block; width: 100%; filter: drop-shadow(0 8px 10px rgba(60, 30, 120, 0.28)); }
+.pb-cover img { display: block; width: 100%; filter: drop-shadow(0 6px 8px rgba(60, 10, 40, 0.35)); }
 /* tint the white pillow: the colour is cut to the pillow's shape, then multiplied over it */
 .pb-tint {
   position: absolute; inset: 0; background: var(--c); mix-blend-mode: multiply;
@@ -1066,10 +925,10 @@ a.hud-pill:hover, button.hud-pill:hover { transform: translateY(-2px); }
 
 /* what's underneath */
 .pb-under { position: absolute; inset: 0; z-index: 1; display: grid; place-items: end center; }
-/* a soft white glow where the pillow was, so what's underneath pops */
+/* a soft warm glow where the pillow was, so what's underneath pops */
 .pb-under::before {
-  content: ""; position: absolute; inset: 0 4% -6%; opacity: 0; pointer-events: none;
-  background: radial-gradient(ellipse closest-side, #fff 30%, rgba(255, 255, 255, 0.7) 60%, transparent);
+  content: ""; position: absolute; inset: 20% 0 -10%; opacity: 0; pointer-events: none;
+  background: radial-gradient(ellipse closest-side, rgba(255, 240, 220, 0.85) 25%, rgba(255, 220, 230, 0.45) 60%, transparent);
 }
 .pb-pillow.is-open .pb-under::before { opacity: 1; transition: opacity 0.3s 0.15s; }
 .pb-item {
@@ -1095,26 +954,21 @@ a.hud-pill:hover, button.hud-pill:hover { transform: translateY(-2px); }
 .pb-pillow.is-boo .pb-boo-say { animation: pb-boo-say 0.6s 0.15s cubic-bezier(0.3, 1.8, 0.5, 1) forwards; }
 @keyframes pb-boo-say { from { opacity: 0; scale: 0.2; rotate: 0deg; } to { opacity: 1; scale: 1; rotate: -8deg; } }
 
-/* hint: Boo's ears pop up from behind his pillow */
-.pb-hint { position: absolute; left: 18%; bottom: 40%; z-index: 0; width: 64%; opacity: 0; }
+/* hint: the top of Boo's head rises from behind his pillow. The head picture has a flat bottom, so it
+   lives in a box that clips it just inside the pillow, and it only rises until that bottom edge is still
+   tucked behind the pillow's top (about 40% of the pillow's width up from its bottom), so no gap shows. */
+.pb-hint-box { position: absolute; left: 18%; width: 64%; bottom: 6%; height: 110%; z-index: 0; overflow: hidden; pointer-events: none; }
+.pb-hint { position: absolute; left: 0; bottom: 0; width: 100%; transform: translateY(101%); }
 .pb-pillow.is-hinting .pb-hint { animation: pb-peekout 1.4s ease-in-out; }
 @keyframes pb-peekout {
-  0%       { opacity: 1; transform: translateY(60%); }
-  30%, 65% { opacity: 1; transform: translateY(-80%); } /* ears and eyes over the top */
-  100%     { opacity: 1; transform: translateY(60%); }
+  0%, 100% { transform: translateY(101%); }
+  30%, 65% { transform: translateY(-56%); } /* hair and eyes over the top, chin still behind the pillow */
 }
 
-/* phones: pillows on top, Peek below with her bubble beside her */
-@media (max-width: 700px) {
-  .pb-stage { inset: 10.5rem 0 0; grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
-  .pb-bed { grid-row: 1; padding-block: 1rem; }
-  .pb-peek { grid-row: 2; }
-  .pb-pillows { --pw: min(29vw, 160px); }
-  .pb-pillows[data-count="4"] { max-width: calc(2 * var(--pw) + var(--gap)); }
-  .pb-peek { justify-self: start; width: clamp(180px, 56vw, 250px); }
-  .pb-say { left: 92%; bottom: 55%; max-width: calc(100vw - 92% - 2.25rem); } /* never off the right edge */
-  .pb-say::after { left: -7px; bottom: 1rem; }
-}
+/* narrow screens: Peek stands at the foot of the bed, with the bubble beside rather than above */
+.pb.is-narrow .pb-say { left: 88%; bottom: 4%; max-width: min(13rem, 52vw); }   /* below the pillows, beside Peek's feet */
+.pb.is-narrow .pb-say::after { left: -7px; bottom: 1rem; }
+.pb.is-narrow .pb-peek[data-pose="startled"] .pb-say { translate: 0 -30px; }
 
 /* without motion, jump straight to each end state */
 @media (prefers-reduced-motion: reduce) {
@@ -1122,7 +976,7 @@ a.hud-pill:hover, button.hud-pill:hover { transform: translateY(-2px); }
   .pb .is-open .pb-item { opacity: 1; scale: 1; }
   .pb .is-boo .pb-boo { opacity: 1; transform: translateY(-28%) scale(1.3); }
   .pb .is-boo .pb-boo-say { opacity: 1; rotate: -8deg; }
-  .pb .is-hinting .pb-hint { opacity: 1; transform: translateY(-80%); }
+  .pb .is-hinting .pb-hint { transform: translateY(-56%); }
   .pb-peek[data-pose="fallen"] img { transform: rotate(-6deg); }
 }
 
@@ -1131,26 +985,26 @@ a.hud-pill:hover, button.hud-pill:hover { transform: translateY(-2px); }
    matched to the Pillow Patch at dusk: deep indigo, warm gold, cream
    ========================================================== */
 .night {
-  --night: #1b1240; --night-2: #2a1a5e; --gold: #ffd36e; --gold-2: #ffb547;
-  --cream: #fff4dc; --lav: #d9cdf7;
+  --night: #4a1745; --night-2: #5e1f55; --gold: #ffd700; --gold-2: #ffbf1f;
+  --cream: #ffffff; --lav: rgba(255, 255, 255, 0.88);
   color: var(--lav);
   background:
-    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(120, 70, 200, 0.35), transparent 70%),
-    radial-gradient(ellipse 60% 40% at 15% 70%, rgba(255, 170, 90, 0.10), transparent 70%),
-    linear-gradient(#1b1240, #120b30);
+    radial-gradient(ellipse 80% 55% at 50% 0%, rgba(255, 140, 195, 0.34), transparent 70%),
+    radial-gradient(ellipse 60% 45% at 8% 88%, rgba(255, 175, 125, 0.18), transparent 70%),
+    radial-gradient(ellipse 55% 40% at 95% 60%, rgba(255, 120, 170, 0.14), transparent 70%),
+    linear-gradient(180deg, #6b2259 0%, #561c4e 45%, #3d1239 100%);
   background-attachment: fixed;
 }
 .night h2, .night h3 {
-  background: linear-gradient(180deg, #fff2c4, var(--gold) 55%, var(--gold-2));
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 2px 12px rgba(255, 190, 90, 0.25));
+  color: var(--gold);
+  text-shadow: 0 0 22px rgba(255, 215, 0, 0.35);
 }
 .night .lede, .night p { color: var(--lav); }
 
 /* gold and glassy buttons */
 .btn-gold {
   background: linear-gradient(180deg, #ffe596, var(--gold-2, #ffb547));
-  color: #3a1d63;
+  color: #4a1340;
   box-shadow: 0 6px 0 #c9782a, 0 10px 28px rgba(255, 190, 80, 0.4);
 }
 .btn-gold:hover  { box-shadow: 0 9px 0 #c9782a, 0 14px 34px rgba(255, 190, 80, 0.5); }
@@ -1181,35 +1035,20 @@ a.hud-pill:hover, button.hud-pill:hover { transform: translateY(-2px); }
   background:
     radial-gradient(ellipse 60% 42% at 50% 34%, rgba(20, 10, 60, 0.45), transparent 75%),
     linear-gradient(to bottom, rgba(20, 10, 60, 0.55) 0%, rgba(20, 10, 60, 0.12) 38%, transparent 62%,
-      rgba(27, 18, 64, 0) 84%, #1b1240 100%);
+      rgba(58, 16, 54, 0) 84%, #4a1745 100%);
 }
 .night .hero h1 { color: #fff6e0; }
 .night .hero h1 .accent {
   background: linear-gradient(180deg, #fff2c4 10%, #ffd36e 55%, #ffab4d);
   -webkit-background-clip: text; background-clip: text; color: transparent;
   text-shadow: none;
-  filter: drop-shadow(0 0 16px rgba(255, 196, 90, 0.55)) drop-shadow(0 2px 8px rgba(40, 20, 90, 0.7));
+  filter: drop-shadow(0 0 16px rgba(255, 196, 90, 0.55)) drop-shadow(0 2px 8px rgba(70, 15, 60, 0.7));
 }
 .night .hero .lede {
   color: #fff2da;
   text-shadow: 0 1px 2px rgba(20, 10, 60, 0.8), 0 2px 16px rgba(20, 10, 60, 0.75);
 }
-.night .scroll-cue { color: #3a1d63; background: linear-gradient(180deg, #ffe596, #ffb547); box-shadow: 0 0 22px rgba(255, 200, 100, 0.5); }
-
-/* menu bar: glass over the picture, deep indigo once you scroll */
-.night .nav a.nav-cta { background: linear-gradient(180deg, #ffe596, #ffb547); color: #3a1d63; }
-.night .site-header.scrolled .header-inner,
-.night .site-header.menu-open .header-inner {
-  background: rgba(27, 18, 64, 0.9); border-color: rgba(255, 214, 120, 0.25);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-}
-.night .site-header.scrolled .logo, .night .site-header.menu-open .logo { color: #ffe2a0; }
-.night .site-header.scrolled .nav a, .night .site-header.menu-open .nav a { color: var(--cream); }
-.night .site-header.scrolled .nav a:hover, .night .site-header.menu-open .nav a:hover { background: rgba(255, 255, 255, 0.1); }
-.night .site-header.scrolled .nav a[aria-current="page"],
-.night .site-header.menu-open .nav a[aria-current="page"] { background: rgba(255, 214, 120, 0.2); color: #ffe2a0; }
-.night .site-header.scrolled .nav a.nav-cta, .night .site-header.menu-open .nav a.nav-cta { background: linear-gradient(180deg, #ffe596, #ffb547); color: #3a1d63; }
-.night .site-header.scrolled .nav-toggle, .night .site-header.menu-open .nav-toggle { background: rgba(255, 214, 120, 0.18); color: #ffe2a0; }
+.night .scroll-cue { color: #4a1340; background: linear-gradient(180deg, #ffe596, #ffb547); box-shadow: 0 0 22px rgba(255, 200, 100, 0.5); }
 
 /* sections below the hero */
 .night .intro { background: transparent; }
@@ -1225,14 +1064,14 @@ a.hud-pill:hover, button.hud-pill:hover { transform: translateY(-2px); }
   box-shadow: 0 0 60px rgba(255, 190, 90, 0.15), 0 20px 50px rgba(0, 0, 0, 0.35);
 }
 /* the black 🐾 would vanish on the night sky: tint it gold */
-.night .logo-mark { filter: invert(1) sepia(1) saturate(4) hue-rotate(-12deg) brightness(1.05) drop-shadow(0 0 6px rgba(255, 200, 100, 0.6)); }
-.night .site-footer { background: #120b30; border-top: 1px solid rgba(255, 214, 120, 0.15); }
+.night .logo-mark { filter: drop-shadow(0 0 6px rgba(255, 215, 0, 0.6)); }
+.night .logo { font-weight: 900; letter-spacing: 0.03em; }
+.night .site-footer { background: #2c0c2a; border-top: 1px solid rgba(255, 214, 120, 0.15); }
 
 /* ---- shared pieces on every page ---- */
 .night .page-head h1, .night .game-card h1 {
-  background: linear-gradient(180deg, #fff2c4, var(--gold) 55%, var(--gold-2));
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 2px 14px rgba(255, 190, 90, 0.3));
+  font-weight: 900; color: var(--gold);
+  text-shadow: 0 0 22px rgba(255, 215, 0, 0.35);
 }
 .night .small { color: var(--lav); }
 .night .cloud { opacity: 0.16; }                       /* the little page-title clouds, dimmed for night */
@@ -1250,25 +1089,26 @@ a.hud-pill:hover, button.hud-pill:hover { transform: translateY(-2px); }
 .night .btn:hover  { box-shadow: 0 9px 0 rgba(10, 5, 40, 0.5), 0 0 30px rgba(255, 200, 100, 0.4); }
 .night .btn:active { box-shadow: 0 2px 0 rgba(10, 5, 40, 0.5), 0 0 16px rgba(255, 200, 100, 0.25); }
 .night .btn-gold, .night .btn-pink, .night .btn-light {
-  background: linear-gradient(180deg, #ffe596, #ffb547); color: #3a1d63; border: 0;
+  background: linear-gradient(180deg, #ffe596, #ffb547); color: #4a1340; border: 0;
   box-shadow: 0 6px 0 #c9782a, 0 10px 28px rgba(255, 190, 80, 0.4);
 }
 .night .btn-gold:hover, .night .btn-pink:hover, .night .btn-light:hover { box-shadow: 0 9px 0 #c9782a, 0 14px 34px rgba(255, 190, 80, 0.5); }
 .night .btn-gold:active, .night .btn-pink:active, .night .btn-light:active { box-shadow: 0 2px 0 #c9782a, 0 6px 16px rgba(255, 190, 80, 0.35); }
 
-/* menu bar on the inner pages: deep indigo glass instead of white */
-.night:not(.home) .header-inner {
-  background: rgba(27, 18, 64, 0.85); border: 1px solid rgba(255, 214, 120, 0.22);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+/* the menu bar: one look on every page (warm frosted glass), whether or not you've scrolled */
+.night .site-header .header-inner {
+  background: rgba(58, 16, 54, 0.72); border: 1px solid rgba(255, 214, 120, 0.24);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: 0 10px 30px rgba(30, 0, 25, 0.3);
 }
-.night:not(.home) .logo { color: #ffe2a0; }
-.night:not(.home) .nav a { color: var(--cream); }
-.night:not(.home) .nav a:hover { background: rgba(255, 255, 255, 0.1); }
-.night:not(.home) .nav a[aria-current="page"] { background: rgba(255, 214, 120, 0.2); color: #ffe2a0; }
-.night:not(.home) .nav a.nav-cta { background: linear-gradient(180deg, #ffe596, #ffb547); color: #3a1d63; }
-.night:not(.home) .nav-toggle { background: rgba(255, 214, 120, 0.18); color: #ffe2a0; }
+.night .logo, .night .site-footer .logo { color: var(--gold); text-shadow: 0 0 14px rgba(255, 215, 0, 0.45); }
+.night .site-header .nav a { color: #fff; text-shadow: none; }
+.night .site-header .nav a:hover { background: rgba(255, 255, 255, 0.12); }
+.night .site-header .nav a[aria-current="page"] { background: rgba(255, 214, 120, 0.22); color: #ffe9a8; }
+.night .site-header .nav a.nav-cta { background: linear-gradient(180deg, #ffe596, #ffb547); color: #4a1340; }
+.night .site-header .nav-toggle { background: rgba(255, 214, 120, 0.2); color: #ffe9a8; }
 
-/* About: the "What the Stuffy Boos believe" cards, glassy with a hint of their own colour */
+/* About: the "What makes a Snuggeroo" cards, glassy with a hint of their own colour */
 .night .feature {
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
   border: 1px solid rgba(255, 214, 120, 0.22); border-top: 4px solid var(--tint);
@@ -1294,19 +1134,15 @@ a.hud-pill:hover, button.hud-pill:hover { transform: translateY(-2px); }
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
 }
 .night .game-pick:hover { box-shadow: 0 24px 56px rgba(0, 0, 0, 0.45), 0 0 30px rgba(255, 200, 100, 0.2); }
-.night .game-pick__title {
-  background: linear-gradient(180deg, #fff2c4, var(--gold) 55%, var(--gold-2));
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
+.night .game-pick__title { color: var(--gold); text-shadow: 0 0 18px rgba(255, 215, 0, 0.3); }
 .night .game-pick__text { color: var(--lav); }
 
-/* things that keep their own colours: character names on their themed cards, Peek's white speech bubble */
-.night .char-card h3 { background: none; filter: none; }
+/* things that keep their own colours: Peek's white speech bubble */
 .night .pb-say { color: var(--ink); }
 
 /* Stomp Catcher and Peek-a-Boo: start, level and result cards, and the top bar */
 .night .game-card {
-  background: rgba(27, 18, 64, 0.82); color: var(--cream);
+  background: rgba(58, 16, 54, 0.82); color: var(--cream);
   border: 1px solid rgba(255, 214, 120, 0.35);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 40px rgba(255, 200, 100, 0.15);
 }
@@ -1316,12 +1152,12 @@ a.hud-pill:hover, button.hud-pill:hover { transform: translateY(-2px); }
 .night .end-msg strong { color: var(--gold); }
 .night .countdown { color: var(--gold); text-shadow: 0 0 24px rgba(255, 200, 100, 0.55); }
 .night .game-hud .hud-pill {
-  background: rgba(27, 18, 64, 0.78); color: var(--cream);
+  background: rgba(58, 16, 54, 0.78); color: var(--cream);
   border: 1px solid rgba(255, 214, 120, 0.3);
 }
 .night .game-hud .hud-level { background: var(--purple-deep); }
-.night .game-hud .hud-score { background: linear-gradient(90deg, #8a4fd6 var(--p), rgba(27, 18, 64, 0.78) var(--p)); }
-.night .game-hud .hud-score.met { background: linear-gradient(90deg, #ffe596, #ffb547); color: #3a1d63; }
+.night .game-hud .hud-score { background: linear-gradient(90deg, #8a4fd6 var(--p), rgba(58, 16, 54, 0.78) var(--p)); }
+.night .game-hud .hud-score.met { background: linear-gradient(90deg, #ffe596, #ffb547); color: #4a1340; }
 #game-time.low { color: #ff9db5; }
 
 /* ---- hero effects (built by js/landing.js) ---- */
@@ -1387,4 +1223,115 @@ a.hud-pill:hover, button.hud-pill:hover { transform: translateY(-2px); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   html { scroll-behavior: auto; }
+}
+
+/* ==========================================================
+   Characters page: the Snuggeroo crew cards
+   (3 – 2 – 2 on desktop, 2 across on tablets, 1 on phones)
+   ========================================================== */
+.crew-cards { list-style: none; margin: 1rem auto 0; padding: 0; display: grid; gap: clamp(1.25rem, 3vw, 2rem); grid-template-columns: 1fr; max-width: 440px; }
+@media (min-width: 640px) {
+  .crew-cards { grid-template-columns: repeat(2, 1fr); max-width: 760px; }
+  .crew-cards li:last-child { grid-column: 1 / -1; justify-self: center; width: calc(50% - 1rem); }
+}
+@media (min-width: 1000px) {
+  .crew-cards { grid-template-columns: repeat(6, 1fr); max-width: 1120px; }
+  .crew-cards li { grid-column: span 2; }
+  .crew-cards li:nth-child(4), .crew-cards li:nth-child(6) { grid-column: 2 / span 2; }
+  .crew-cards li:nth-child(5), .crew-cards li:nth-child(7) { grid-column: 4 / span 2; }
+  .crew-cards li:last-child { justify-self: stretch; width: auto; }
+}
+.crew-card {
+  height: 100%; display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 1.4rem 1.5rem 1.7rem; border-radius: 32px;
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03));
+  border: 2px solid rgba(255, 215, 0, 0.22);
+  box-shadow: 0 18px 40px rgba(5, 0, 20, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: transform 0.25s cubic-bezier(0.3, 1.5, 0.5, 1), border-color 0.25s, box-shadow 0.25s;
+}
+.crew-card:hover { transform: translateY(-8px) rotate(-1deg); border-color: rgba(255, 215, 0, 0.6); box-shadow: 0 24px 50px rgba(5, 0, 20, 0.55), 0 0 34px rgba(255, 215, 0, 0.18); }
+.crew-cards li:nth-child(even) .crew-card:hover { transform: translateY(-8px) rotate(1deg); }
+.crew-art { position: relative; width: 100%; height: clamp(220px, 26vw, 270px); margin-bottom: 1rem; border-radius: 26px; background: radial-gradient(ellipse 62% 58% at 50% 58%, var(--glow), transparent 72%); }
+.crew-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 10px 14px rgba(10, 0, 30, 0.5)); transition: scale 0.3s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.crew-card:hover .crew-art img { scale: 1.06; }
+.night .crew-name { margin: 0; font-size: clamp(1.5rem, 3vw, 1.75rem); font-weight: 900; line-height: 1.15; background: none; filter: none; color: var(--gold); -webkit-text-fill-color: var(--gold); }
+.night .crew-desc { margin: 0.45rem 0 0; color: #fff; font-weight: 600; }
+.night .crew-pouch { margin: auto 0 0; padding-top: 1rem; display: inline-flex; align-items: flex-start; gap: 0.45rem; text-align: left; font-size: 0.9rem; font-weight: 700; color: rgba(255, 255, 255, 0.8); }
+.crew-pouch svg { flex: none; width: 1.25rem; height: 1.25rem; margin-top: 0.08rem; color: var(--gold); }
+.crew-pouch b { color: #ffe76a; font-weight: 800; }
+
+/* ==========================================================
+   The twinkling night sky, shared by every page (filled in by js/main.js
+   for each .sg-sky; inside pages also get one fixed behind the whole page)
+   ========================================================== */
+.sg-sky { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.sg-star {
+  position: absolute; left: var(--x); top: var(--y); width: var(--s); aspect-ratio: 1; border-radius: 50%;
+  background: #fff; box-shadow: 0 0 calc(var(--s) * 3) rgba(255, 255, 255, 0.8);
+  opacity: 0.2; animation: sg-twinkle var(--t) ease-in-out var(--d) infinite;
+}
+.sg-star--gold { background: var(--gold-soft); box-shadow: 0 0 calc(var(--s) * 3) rgba(255, 215, 0, 0.9); }
+.sg-sparkle {
+  position: absolute; left: var(--x); top: var(--y); width: var(--s); aspect-ratio: 1;
+  background: var(--c, var(--gold));
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  filter: drop-shadow(0 0 6px rgba(255, 230, 120, 0.9));
+  animation: sg-sparkle-float var(--t) ease-in-out var(--d) infinite;
+}
+@keyframes sg-twinkle { 0%, 100% { opacity: 0.15; scale: 0.7; } 50% { opacity: 1; scale: 1; } }
+@keyframes sg-sparkle-float {
+  0%, 100% { opacity: 0; transform: translateY(0) scale(0.4) rotate(0deg); }
+  30%, 70% { opacity: 1; }
+  50% { transform: translateY(-26px) scale(1) rotate(90deg); }
+}
+
+.sg-sky--page { position: fixed; z-index: -1; }
+/* the old page-title clouds and static stars are replaced by the twinkling sky */
+.page-head > .cloud, .page-head > .star { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .sg-star, .sg-sparkle { animation: none; }
+  .sg-star { opacity: 0.7; }
+  .sg-sparkle { opacity: 0.8; }
+}
+.footer-tagline { margin: 0 0 0.6rem; font-weight: 700; font-size: 1.1rem; color: #fff; }
+
+/* ==========================================================
+   Characters page: the Bed Heads (Zap and Zippy)
+   ========================================================== */
+.bedheads { padding-top: clamp(1rem, 4vw, 2.5rem); }
+.bedheads-story {
+  max-width: 44rem; margin: 2rem auto 0; padding: clamp(1.4rem, 4vw, 2.2rem);
+  border-radius: 32px; border: 2px solid rgba(255, 215, 0, 0.22);
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03));
+  font-size: clamp(1.05rem, 2.2vw, 1.18rem);
+}
+.night .bedheads-story p { color: #fff; }
+.bedheads-story p:last-child { margin-bottom: 0; }
+.night .bedheads-kicker { font-weight: 800; color: var(--gold) !important; }
+/* two cards, side by side on wider screens */
+.crew-cards.bedheads-cards { margin-top: 2.5rem; max-width: 440px; }
+@media (min-width: 640px) {
+  .crew-cards.bedheads-cards { grid-template-columns: repeat(2, 1fr); max-width: 760px; }
+  .crew-cards.bedheads-cards li:last-child { grid-column: auto; width: auto; justify-self: stretch; }
+}
+@media (min-width: 1000px) {
+  .crew-cards.bedheads-cards { grid-template-columns: repeat(2, 1fr); max-width: 760px; }
+  .crew-cards.bedheads-cards li, .crew-cards.bedheads-cards li:nth-child(n) { grid-column: auto; }
+}
+.bedheads-cards .crew-art { height: clamp(250px, 30vw, 320px); }
+.bedheads-friends { max-width: 44rem; margin: 2.5rem auto 0; }
+.bedheads-friends h3 { text-align: center; }
+.bedheads-friends ul { margin: 1rem 0 0; padding-left: 1.3rem; display: grid; gap: 0.5rem; }
+.night .bedheads-friends li { color: #fff; }
+.bedheads-friends li::marker { color: var(--gold); }
+
+/* Games menu: Midnight Mischief card (Zap sneaking, Zippy zooming) */
+.game-pick__art--mischief {
+  display: flex; justify-content: center; align-items: flex-end; gap: 4%; padding: 6% 8% 3%;
+  background: radial-gradient(ellipse 70% 60% at 50% 70%, rgba(255, 150, 200, 0.4), transparent 72%), linear-gradient(160deg, #2a1250, #1a0a2e);
+}
+.game-pick__art--mischief img { height: 100%; width: auto; max-width: 48%; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.45)); }
+/* an odd number of games: the last card sits centred on its own row */
+@media (min-width: 761px) {
+  .game-picks > li:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - clamp(1.25rem, 3vw, 2rem) / 2); }
 }

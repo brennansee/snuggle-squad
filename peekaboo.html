@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Peek-a-Boo! — The Stuffy Boos</title>
+  <title>Peek-a-Boo! — SNUGGEROO</title>
   <meta name="description" content="Help Peek find Boo! Tap the pillows to see what's hiding underneath, and watch out for a big BOO!">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body class="home game-page night">
@@ -15,9 +15,9 @@
 
   <header class="site-header">
     <div class="header-inner">
-      <a class="logo" href="index.html" aria-label="The Stuffy Boos home">
-        <span class="logo-mark" aria-hidden="true">🐾</span>
-        Stuffy Boos
+      <a class="logo" href="index.html" aria-label="Snuggeroo home">
+        <span class="logo-mark" aria-hidden="true">🌙</span>
+        SNUGGEROO
       </a>
       <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav">☰</button>
       <nav class="nav" id="nav" aria-label="Main">
@@ -32,7 +32,24 @@
 
   <main id="main">
     <section class="pb" id="pb" data-state="idle" aria-label="Peek-a-Boo game">
-      <img class="pb-bg" id="pb-bg" src="images/pillow-patch-hq.jpg" alt="">
+      <!-- a soft, blurred copy of the bedroom fills any space the picture doesn't (tall phone screens) -->
+      <img class="pb-bg-fill" src="images/pillow-game/background.jpg" alt="" aria-hidden="true">
+
+      <!-- the bedroom: js/peekaboo.js sizes this layer to the picture, so the pillows and Peek
+           are placed on the bed and the floor in picture coordinates -->
+      <div class="pb-room" id="pb-room">
+        <img class="pb-bg" id="pb-bg" src="images/pillow-game/background.jpg" width="1792" height="1344"
+             alt="A cosy bedroom at night: a big pink bed in front of a round moonlit window, with fairy lights and a fluffy rug">
+        <!-- The pillows on the bed (built by js/peekaboo.js) -->
+        <div class="pb-pillows" id="pb-pillows"></div>
+        <!-- Peek: the player's buddy, reacting to every pillow -->
+        <div class="pb-peek" id="pb-peek" data-pose="searching">
+          <p class="pb-say" id="pb-say" role="status" aria-live="polite"></p>
+          <span class="pb-dust" aria-hidden="true"></span>
+          <img id="pb-peek-img" alt="Peek">
+          <span class="pb-dizzy" aria-hidden="true">💫⭐💫</span>
+        </div>
+      </div>
       <div class="pb-shade" aria-hidden="true"></div>
 
       <div class="game-hud">
@@ -43,26 +60,12 @@
         </div>
       </div>
 
-      <div class="pb-stage">
-        <!-- Peek: the player's buddy, reacting to every pillow -->
-        <div class="pb-peek" id="pb-peek" data-pose="searching">
-          <p class="pb-say" id="pb-say" role="status" aria-live="polite"></p>
-          <span class="pb-dust" aria-hidden="true"></span>
-          <img id="pb-peek-img" alt="Peek">
-          <span class="pb-dizzy" aria-hidden="true">💫⭐💫</span>
-        </div>
-
-        <!-- The pillows (built by js/peekaboo.js) -->
-        <div class="pb-bed">
-          <div class="pb-pillows" id="pb-pillows"></div>
-        </div>
-      </div>
 
       <!-- Start -->
       <div class="game-overlay" id="pb-start-screen">
         <div class="game-card">
           <h1>Peek-a-Boo!</h1>
-          <p>Boo is hiding under one of the pillows. Tap the pillows to help Peek find him… but get ready for a surprise!</p>
+          <p>Boo is hiding under one of the pillows. Tap the pillows to help Peek find Boo… but get ready for a BOO!</p>
           <button class="btn btn-pink" id="pb-start" type="button">Let's look! 🔭</button>
         </div>
       </div>

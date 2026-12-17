@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dream Maker — The Stuffy Boos</title>
-  <meta name="description" content="Pick where to dream, choose your Stuffy Boo, put up to three things on the bed and press Dream! A sunny beach, a jungle, Candy Land or outer space are waiting.">
+  <title>Dream Maker — SNUGGEROO</title>
+  <meta name="description" content="Pick where to dream, choose your Snuggeroo, put up to three things on the bed and press Dream! A sunny beach, a jungle, Candy Land or outer space are waiting.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
   <style>
   /* ── Stage ─────────────────────────────────────────────────── */
@@ -22,7 +22,7 @@
   .dm::before {
     content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
     background:
-      radial-gradient(ellipse 50% 40% at 50% 42%, rgba(160, 120, 255, 0.22), transparent 70%),
+      radial-gradient(ellipse 50% 40% at 50% 42%, rgba(255, 150, 200, 0.22), transparent 70%),
       radial-gradient(1.5px 1.5px at 12% 22%, #fff8, transparent), radial-gradient(2px 2px at 28% 64%, #fff6, transparent),
       radial-gradient(1.5px 1.5px at 44% 14%, #fff9, transparent), radial-gradient(2px 2px at 63% 30%, #fff7, transparent),
       radial-gradient(1.5px 1.5px at 79% 18%, #fff8, transparent), radial-gradient(2px 2px at 90% 58%, #fff6, transparent),
@@ -70,13 +70,13 @@
   .dm-badge {
     position: absolute; z-index: 6; top: 3%; right: 2%;
     display: flex; align-items: center; gap: 0.45rem; padding: 0.3rem 0.85rem 0.3rem 0.3rem; border-radius: 999px;
-    background: rgba(27, 18, 64, 0.8); border: 1px solid rgba(255, 214, 120, 0.5);
+    background: rgba(58, 16, 54, 0.8); border: 1px solid rgba(255, 214, 120, 0.5);
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), 0 0 18px rgba(255, 200, 100, 0.2);
     font-family: var(--font-display); font-weight: 600; font-size: clamp(0.85rem, 2vw, 1.05rem); color: var(--cream); white-space: nowrap;
     animation: dm-pop-in 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both;
   }
   .dm-badge img { width: 1.9em; height: 1.9em; border-radius: 50%; object-fit: cover; border: 2px solid #ffd36e; }
-  /* your chosen Boo, sitting at the foot of the bed */
+  /* your chosen Snuggeroo, sitting at the foot of the bed */
   .dm-myboo {
     position: absolute; z-index: 6; right: -5%; bottom: -3%; width: 23%;
     display: flex; flex-direction: column; align-items: center;
@@ -119,6 +119,7 @@
   .dm-grid { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: clamp(0.5rem, 1.6vw, 0.9rem); }
   .dm-grid--places { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 760px; }
   .dm-grid--boos, .dm-grid--items { grid-template-columns: repeat(6, minmax(0, 1fr)); max-width: min(760px, (100svh - 22rem) * 1.25); }
+  .dm-grid--boos { grid-template-columns: repeat(7, minmax(0, 1fr)); max-width: min(860px, (100svh - 22rem) * 1.4); }
 
   .dm-card {
     position: relative; width: 100%; aspect-ratio: 1 / 1.02; overflow: hidden;
@@ -186,6 +187,7 @@
   @media (max-width: 640px) {
     .dm-grid--places { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 420px; }
     .dm-grid--boos, .dm-grid--items { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 420px; }
+    .dm-grid--boos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .dm-bed { width: clamp(230px, min(100%, (100svh - 35.5rem) * 1.25), 520px); }
   }
   @media (max-width: 480px) { .dm { padding-top: 8.4rem; } .dm .hud-pill { padding: 0.35rem 0.7rem; } }
@@ -194,7 +196,7 @@
   /* ── The dream ─────────────────────────────────────────────── */
   html.dm-lock, html.dm-lock body { overflow: hidden; }
   .dm-dream {
-    position: fixed; inset: 0; z-index: 100; overflow: hidden; background: #120b30;
+    position: fixed; inset: 0; z-index: 100; overflow: hidden; background: #3d1239;
     clip-path: circle(0px at var(--cx, 50%) var(--cy, 45%));
     transition: clip-path 1.2s cubic-bezier(0.6, 0, 0.3, 1), opacity 0.5s;
   }
@@ -209,14 +211,14 @@
   @keyframes dm-drift { to { scale: 1.06; translate: -1% -0.6%; } }
   .dm-dream::after {          /* a dreamy soft edge round the scene */
     content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 55%, rgba(40, 20, 90, 0.5));
+    background: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 55%, rgba(70, 15, 60, 0.5));
   }
 
   .dm-dream-title {
     position: absolute; z-index: 5; top: clamp(0.8rem, 3vh, 1.5rem); left: clamp(0.8rem, 3vw, 1.6rem); margin: 0;
     padding: 0.45rem 1.3rem; border-radius: 999px; white-space: nowrap;
     font-size: clamp(1.1rem, 2.6vw, 1.6rem); line-height: 1.2;
-    background: rgba(27, 18, 64, 0.72); border: 1px solid rgba(255, 214, 120, 0.45);
+    background: rgba(58, 16, 54, 0.72); border: 1px solid rgba(255, 214, 120, 0.45);
     -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
     color: #ffd36e; -webkit-text-fill-color: #ffd36e; filter: none;
     opacity: 0; transition: opacity 0.6s 1s;
@@ -354,7 +356,7 @@
     100% { opacity: 0; transform: translate(var(--dx), -115vh) rotate(var(--rot)); }
   }
 
-  /* your Boo, popping up in the corner with something to say */
+  /* your Snuggeroo, popping up in the corner with something to say */
   .dm-char {
     position: absolute; z-index: 4; right: clamp(0.5rem, 3vw, 2.5rem); bottom: 0;
     width: clamp(130px, 20vw, 280px);
@@ -379,7 +381,7 @@
     .dm-say::after { right: 18%; }
   }
   @media (max-width: 640px) {
-    .dm-dream-title { display: none; }   /* the Boo says where we are; keeps the top clear for the button */
+    .dm-dream-title { display: none; }   /* your Snuggeroo says where we are; keeps the top clear for the button */
     .dm-char { width: clamp(120px, 34vw, 200px); }
   }
 
@@ -402,9 +404,9 @@
 
   <header class="site-header">
     <div class="header-inner">
-      <a class="logo" href="index.html" aria-label="The Stuffy Boos home">
-        <span class="logo-mark" aria-hidden="true">🐾</span>
-        Stuffy Boos
+      <a class="logo" href="index.html" aria-label="Snuggeroo home">
+        <span class="logo-mark" aria-hidden="true">🌙</span>
+        SNUGGEROO
       </a>
       <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav">☰</button>
       <nav class="nav" id="nav" aria-label="Main">
@@ -442,7 +444,7 @@
       </div>
       <!-- Stage 2: who's coming? -->
       <div class="dm-panel" id="dm-panel-boo" hidden>
-        <ul class="dm-grid dm-grid--boos" id="dm-boos" aria-label="Stuffy Boos"></ul>
+        <ul class="dm-grid dm-grid--boos" id="dm-boos" aria-label="The Snuggeroos"></ul>
       </div>
       <!-- Stage 3: build the dream -->
       <div class="dm-panel" id="dm-panel-items" hidden>
@@ -469,18 +471,19 @@
 
   <footer class="site-footer">
     <div class="wrap">
-      <a class="logo" href="index.html">Stuffy Boos</a>
+      <a class="logo" href="index.html">SNUGGEROO</a>
+      <p class="footer-tagline">Sweet dreams start here ✨</p>
       <nav class="footer-nav" aria-label="Footer">
         <a href="index.html">Home</a><a href="characters.html">Characters</a><a href="games.html">Games</a><a href="about.html">About</a><a href="stay-connected.html">Stay Connected</a>
       </nav>
-      <p class="small" style="color:#cbbdf0">© <span data-year>2026</span> The Stuffy Boos. All rights reserved.</p>
+      <p class="small" style="color:#cbbdf0">© <span data-year>2026</span> Snuggeroo. All rights reserved.</p>
     </div>
   </footer>
 
   <script src="js/main.js"></script>
   <script>
   /* Dream Maker, in four stages:
-       1. pick a place to dream about   2. pick your Stuffy Boo
+       1. pick a place to dream about   2. pick your Snuggeroo
        3. drag up to three things onto the bed   4. Dream! — the scene takes over the screen
      Plain JS, no libraries; sounds are synthesised with Web Audio. Everything lives inside
      this function so its names can't clash with the site's shared js/main.js. */
@@ -491,6 +494,7 @@
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const rnd = (a, b) => a + Math.random() * (b - a);
     const DIR = 'images/dream-maker/';
+    const CHAR = 'images/characters/web/';      // the Snuggeroos
     const MAX = 3;
 
     /* ── The places ───────────────────────────────────────────── */
@@ -505,38 +509,43 @@
         alt: 'Candy Land, with gingerbread houses, giant lollipops and a candy castle' },
     ];
 
-    /* ── The Boos, and what each one says in each dream ─────────── */
+    /* ── The Snuggeroos, and what each one says in each dream ──── */
     const BOOS = [
-      { id: 'boo-boo', name: 'Boo Boo', lines: {        // silly and goofy
-        'beach':      'Hee hee! I buried my own feet in the sand and now I can’t find them! 🏖️',
-        'space':      'Look, I’m floating upside down! Or is everybody else? 🙃',
-        'jungle':     'Ooh ooh, ah ah! I’m the king of the banana-nana-nanas! 🍌',
-        'candy-land': 'I licked a lollipop tree and now my tongue is RAINBOW! 👅' } },
-      { id: 'snacky-boo', name: 'Snacky Boo', lines: {  // always thinking about food
+      { id: 'baby-blanky', name: 'Baby Blanky', lines: {       // the ultimate comfort creature
+        'beach':      'Warm sand, soft breeze… let’s spread out a blanky and snuggle in! 🧺',
+        'space':      'Space is a bit chilly. Good thing I brought ALL my blankets! 🤗',
+        'jungle':     'Even jungle explorers need a cozy blanket fort. I’ll build us one! 🏕️',
+        'candy-land': 'Cotton candy clouds are almost as fluffy as my blankies… almost! ☁️' } },
+      { id: 'snack-attack', name: 'Snack Attack', lines: {     // always mid-bite, pure chaos
         'beach':      'Sandwiches at the beach? More like SAND-wiches! Crunchy! 🥪',
-        'space':      'Is the moon made of cheese? Only one way to find out… 🧀',
-        'jungle':     'So many bananas, and only one tummy. I’ll do my best! 🍌',
-        'candy-land': 'A chocolate river?! Pass me a spoon. A BIG spoon! 🍫' } },
-      { id: 'jammy-boo', name: 'Jammy Boo', lines: {    // music, music, music
-        'beach':      'The waves are keeping the beat! Splish, splash, cha-cha-cha! 🎶',
-        'space':      'Twinkle, twinkle, little star, I’ll play you a song on my space guitar! 🎸',
-        'jungle':     'The parrots know all the words! Everybody jam! 🥁',
-        'candy-land': 'Candy canes make the sweetest drumsticks! Ba-dum-tss! 🎵' } },
-      { id: 'nighty-boo', name: 'Nighty Boo', lines: {  // sleepy and cosy
-        'beach':      'Mmm… warm sand makes the comfiest pillow… zzz… 🌙',
-        'space':      'So many twinkly night lights up here… perfect for a snooze… ✨',
-        'jungle':     'Shh… even the monkeys are tucked into their hammocks… 💤',
-        'candy-land': 'A marshmallow bed? Goodnight, everyone… *yaaawn* 😴' } },
-      { id: 'blanky-boo', name: 'Blanky Boo', lines: {  // warm and snuggly
-        'beach':      'Let’s share my blanky on the sand. Snuggle in close! 🧡',
-        'space':      'Space is a bit chilly. Come here for a big warm cuddle! 🤗',
-        'jungle':     'Hold my paw, we’ll explore together, all snug and safe! 🧡',
-        'candy-land': 'Sweet dreams and even sweeter hugs! Come here, you! 🤗' } },
-      { id: 'dreamy-boo', name: 'Dreamy Boo', lines: {  // dreamy and poetic
-        'beach':      'The waves whisper stories of seashells and sunsets… 🐚',
-        'space':      'We are stardust, drifting softly through the velvet night… ✨',
-        'jungle':     'Every leaf is a page in an emerald storybook… 📖',
-        'candy-land': 'A sugar-spun kingdom, where every wish tastes sweet… 🍭' } },
+        'space':      'Is the moon made of cheese?! Only one way to find out… 🧀',
+        'jungle':     'So many bananas, only one tummy. I’ll do my very best! 🍌',
+        'candy-land': 'A CHOCOLATE RIVER?! Somebody pass me a spoon. A BIG spoon! 🍫' } },
+      { id: 'peek', name: 'Peek', lines: {                      // shy, curious, sees everything
+        'beach':      'Psst… I spotted a crab doing a little dance behind that rock! 🦀',
+        'space':      'Through my telescope I can see a planet waving back at us! 🔭',
+        'jungle':     'Shh… there’s a sleepy sloth up there. I saw it first. I always do. 🦥',
+        'candy-land': 'I peeked inside the gingerbread house… it’s full of sprinkles! 👀' } },
+      { id: 'story-roary', name: 'Story Roary', lines: {        // 47 adventures to tell you about
+        'beach':      'This is just like chapter 12, where the pirate seagull finds the treasure! 🏴‍☠️',
+        'space':      'Once upon a time, a little rocket wanted to touch the stars… wait, that’s US! 🚀',
+        'jungle':     'Adventure number 48: the Great Jungle Mystery! I’ll tell you everything! 📖',
+        'candy-land': 'I read about this place! There’s a dragon who only breathes bubblegum! 🐉' } },
+      { id: 'jumpin-jammies', name: 'Jumpin Jammies', lines: {  // cannot stop moving
+        'beach':      'Boing! Boing! The sand is the BEST trampoline! Boing… zzz… boing! 🏖️',
+        'space':      'No gravity?! I can jump FOREVER! Wheeeee! 🌙',
+        'jungle':     'Vine swing! Bounce! Vine swing! Bounce! Is it bedtime yet? Bounce! 🌿',
+        'candy-land': 'Marshmallow jumping! Higher! HIGHER! …*yawn*… higher… 😴' } },
+      { id: 'nighty-light', name: 'Nighty Light', lines: {      // the calm one at the end of the night
+        'beach':      'Listen to the waves… in… and out… so calm, so cozy. 🌊',
+        'space':      'I’ll pop a few of these stars in my pouch for the walk home. ✨',
+        'jungle':     'Shh… even the monkeys are snuggling into their hammocks now. 💤',
+        'candy-land': 'One more sweet, then it’s time to settle down. Sweet dreams, everyone. 🌙' } },
+      { id: 'boo', name: 'Boo', lines: {                        // sweet little prankster
+        'beach':      'Hee hee! I hid a BOO Bubble in a seashell. Wanna listen? …BOO! 🐚',
+        'space':      'In space, nobody can hear you… BOO! Gotcha! 🫧',
+        'jungle':     'I told the parrots to shout BOO on three. One… two… 🦜',
+        'candy-land': 'Bubblegum makes the BIGGEST BOO Bubbles! Ready? BOO! 🍬' } },
     ];
 
     /* ── The things you can take to bed ──────────────────────────
@@ -631,7 +640,7 @@
     function buildBoos() {
       const ul = $('dm-boos'); ul.innerHTML = ''; ul.classList.remove('has-pick');
       BOOS.forEach((c, i) => {
-        const { li, b } = card('dm-card--boo', i, `<img src="${DIR}boos/${c.id}.webp" alt="" draggable="false"><span>${c.name}</span>`, `Dream with ${c.name}`);
+        const { li, b } = card('dm-card--boo', i, `<img src="${CHAR}${c.id}.webp" alt="" draggable="false"><span>${c.name}</span>`, `Dream with ${c.name}`);
         b.addEventListener('click', () => choose(b, ul, () => pickBoo(c)));
         ul.appendChild(li);
       });
@@ -653,7 +662,7 @@
       Object.entries(panels).forEach(([k, el]) => { el.hidden = Number(k) !== n; el.classList.remove('is-leaving'); });
       stepEl.textContent = `Step ${Math.min(n, 3)} of 3`;
       if (n === 1) { buildPlaces(); setHint('Where shall we dream tonight? <b>Pick a place!</b>'); }
-      if (n === 2) { buildBoos(); setHint(`A ${place.label.toLowerCase()} dream! Now, <b>which Boo is coming?</b>`); }
+      if (n === 2) { buildBoos(); setHint(`A ${place.label.toLowerCase()} dream! Now, <b>which Snuggeroo is coming?</b>`); }
       if (n === 3) { buildItems(); updateItems(); }
       busy = false;
     }
@@ -687,7 +696,7 @@
       boo = c;
       const me = document.createElement('div');
       me.className = 'dm-myboo';
-      me.innerHTML = `<img src="${DIR}boos/${c.id}.webp" alt="${c.name}"><span>Your Boo</span>`;
+      me.innerHTML = `<img src="${CHAR}${c.id}.webp" alt="${c.name}"><span>Your buddy</span>`;
       bed.appendChild(me);
       showStage(3);
     }
@@ -835,7 +844,7 @@
       goBtn.classList.remove('is-ready');
       setHint('Shhh… sweet dreams… 💤');
       const img = preload(`${DIR}${place.id}.webp`);
-      preload(`${DIR}boos/${boo.id}.webp`);
+      preload(`${CHAR}${boo.id}.webp`);
       if (still) { openDream(); return; }
       ['Z', 'z', 'z'].forEach((z, i) => {
         const s = document.createElement('span');
@@ -857,7 +866,7 @@
       dreamBg.alt = place.alt;
       $('dm-dream-title').textContent = place.title;
       const charImg = $('dm-char-img');
-      charImg.src = `${DIR}boos/${boo.id}.webp`;
+      charImg.src = `${CHAR}${boo.id}.webp`;
       charImg.alt = boo.name;
       sayEl.textContent = '';
       sayEl.classList.remove('on');
@@ -908,7 +917,7 @@
          pizza in Candy Land    → slices rain gently from the sky
          rainbow                → sweeps across the top of the sky, sparkling
        Anything else bobs gently on the ground. Ground things line up left to right in the
-       space beside your Boo; everything arrives in turn, in the order it went on the bed. */
+       space beside your Snuggeroo; everything arrives in turn, in the order it went on the bed. */
     const trail = $('dm-trail'), topLayer = $('dm-top');
 
     function el(tag, cls, vars = {}, html = '') {
@@ -968,12 +977,12 @@
       }
       if (has('rocket')) ground.push({ w: fit(tall ? 0.15 : 0.075, tall ? 0.17 : 0.27, AR.rocket), rank: order('rocket'), build: rocket, hgt: (w) => w * AR.rocket });
 
-      // spread them across the space left of your Boo, shrinking to fit if need be
+      // spread them across the space left of your Snuggeroo, shrinking to fit if need be
       const band0 = W * (tall ? 0.04 : 0.05), band1 = W * (tall ? 0.8 : 0.74), gap = W * 0.04;
       const need = ground.reduce((s, g) => s + g.w, 0) + gap * Math.max(0, ground.length - 1);
       const k = Math.min(1, (band1 - band0) / need);
       let gx = band0 + (band1 - band0 - need * k) / 2;
-      // (on tall screens your Boo's speech bubble floats above whatever stands under it)
+      // (on tall screens your Snuggeroo's speech bubble floats above whatever stands under it)
       let floor = Infinity;
       ground.forEach((g) => {
         const w = g.w * k;

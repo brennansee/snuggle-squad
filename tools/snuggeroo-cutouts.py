@@ -96,6 +96,16 @@ def web_copy(bgra):
     return np.clip(s, 0, 255).astype(np.uint8)
 
 
+def resize_to(bgra, width):
+    """Shrink to a width, with premultiplied alpha so edges don't go dark."""
+    h, w = bgra.shape[:2]
+    f = bgra.astype(np.float32)
+    f[..., :3] *= f[..., 3:] / 255
+    s = cv2.resize(f, (width, round(h * width / w)), interpolation=cv2.INTER_AREA)
+    s[..., :3] = np.where(s[..., 3:] > 0, s[..., :3] * 255 / np.maximum(s[..., 3:], 1), 0)
+    return np.clip(s, 0, 255).astype(np.uint8)
+
+
 def main(only):
     WEB.mkdir(parents=True, exist_ok=True)
     for name in only or NAMES:

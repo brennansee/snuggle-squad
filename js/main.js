@@ -1,4 +1,4 @@
-/* The Stuffy Boos — site scripts */
+/* SNUGGEROO — site scripts */
 
 /* ---------------------------------------------------------
    SIGN-UP SETTINGS
@@ -94,7 +94,7 @@ if (form) {
         });
         if (!res.ok) throw new Error("Request failed");
       } else {
-        console.info("[Stuffy Boos] No SIGNUP_ENDPOINT set — signup not stored:", email);
+        console.info("[Snuggeroo] No SIGNUP_ENDPOINT set — signup not stored:", email);
       }
       form.hidden = true;
       document.querySelector("#signup-success").hidden = false;
@@ -173,3 +173,37 @@ document.querySelectorAll("[data-sky]").forEach((sky) => {
     }
   }
 });
+
+/* Twinkling stars and floating sparkles for every .sg-sky (the homepage has several;
+   inside pages with a page title get one fixed behind the whole page) */
+(() => {
+  if (document.querySelector(".page-head") && !document.querySelector(".sg-sky")) {
+    const page = document.createElement("div");
+    page.className = "sg-sky sg-sky--page";
+    page.dataset.stars = "60";
+    page.dataset.sparkles = "8";
+    page.setAttribute("aria-hidden", "true");
+    document.body.prepend(page);
+  }
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const few = window.innerWidth < 600;
+  const cols = ["#ffd700", "#ffe76a", "#ffffff", "#ffd1f0"];
+  document.querySelectorAll(".sg-sky").forEach((sky) => {
+    const stars = Math.round(Number(sky.dataset.stars || 0) * (few ? 0.55 : 1));
+    const sparkles = Math.round(Number(sky.dataset.sparkles || 0) * (few ? 0.6 : 1));
+    for (let i = 0; i < stars; i++) {
+      const s = document.createElement("span");
+      s.className = Math.random() < 0.25 ? "sg-star sg-star--gold" : "sg-star";
+      s.style.cssText = `--x:${rnd(0, 100).toFixed(1)}%;--y:${rnd(0, 92).toFixed(1)}%;--s:${rnd(1.5, 3.6).toFixed(1)}px;` +
+        `--t:${rnd(2.2, 5).toFixed(2)}s;--d:-${rnd(0, 5).toFixed(2)}s`;
+      sky.appendChild(s);
+    }
+    for (let i = 0; i < sparkles; i++) {
+      const s = document.createElement("span");
+      s.className = "sg-sparkle";
+      s.style.cssText = `--x:${rnd(3, 97).toFixed(1)}%;--y:${rnd(4, 80).toFixed(1)}%;--s:${rnd(10, 22).toFixed(0)}px;` +
+        `--c:${cols[i % cols.length]};--t:${rnd(4, 7).toFixed(2)}s;--d:-${rnd(0, 7).toFixed(2)}s`;
+      sky.appendChild(s);
+    }
+  });
+})();

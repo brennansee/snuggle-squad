@@ -1,0 +1,879 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Midnight Mischief — SNUGGEROO</title>
+  <meta name="description" content="The Bed Heads are up to midnight mischief! Help Nighty Light catch Zap and Zippy before they swap the slippers, hide the socks and drop waffle crumbs everywhere, and get them back to bed before morning.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+  /* ── Stage: the bedroom, sized over the picture by the script (see fitRoom) ── */
+  .mm {
+    position: relative; isolation: isolate; overflow: hidden;
+    height: 100vh; height: 100svh; background: #3a1236;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  .mm-fill {
+    position: absolute; inset: -40px; z-index: -3; width: calc(100% + 80px); height: calc(100% + 80px); max-width: none;
+    object-fit: cover; filter: blur(26px) brightness(0.55) saturate(1.1);
+  }
+  .mm-room { position: absolute; left: 0; top: 0; z-index: 0; width: 100%; aspect-ratio: 2000 / 1125; overflow: hidden; }
+  .mm-room > * { position: absolute; }
+  .mm-bg { inset: 0; width: 100%; height: 100%; max-width: none; }
+  .mm-layer { inset: 0; pointer-events: none; }
+  #mm-mess { z-index: 1; }
+  #mm-actors { z-index: 2; }
+  /* pieces of the room cut out and laid back on top, so the Bed Heads really go behind them */
+  .mm-occ { z-index: 3; pointer-events: none; max-width: none; transform-origin: 50% 100%; }
+  .mm-occ.is-wiggle { animation: mm-basket 0.32s ease-in-out infinite alternate; }
+  @keyframes mm-basket { from { rotate: -3deg; } to { rotate: 3deg; } }
+  /* a whisper of colour grading over everything, so the room and the characters share one look */
+  .mm-grade {
+    inset: 0; z-index: 4; pointer-events: none;
+    background: radial-gradient(ellipse 75% 70% at 50% 55%, transparent 55%, rgba(40, 8, 40, 0.35)), rgba(60, 10, 70, 0.06);
+    transition: background 2.5s ease;
+  }
+  .mm-sun { inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity 2.5s ease;
+    background:
+      radial-gradient(ellipse 22% 30% at 47% 22%, rgba(255, 236, 190, 0.7), transparent 70%),
+      linear-gradient(160deg, rgba(255, 220, 160, 0) 32%, rgba(255, 220, 170, 0.2) 45%, rgba(255, 220, 160, 0) 58%),
+      linear-gradient(180deg, rgba(255, 214, 160, 0.16), rgba(255, 190, 170, 0.06));
+    mix-blend-mode: screen; }
+  .mm.is-morning .mm-sun { opacity: 1; }
+  .mm.is-morning .mm-grade { background: rgba(255, 200, 150, 0.08); }
+  .mm-ui { inset: 0; z-index: 6; pointer-events: none; }
+  .mm-shade { position: absolute; inset: 0 0 auto; height: 26%; z-index: 2; pointer-events: none; background: linear-gradient(to bottom, rgba(42, 13, 34, 0.5), transparent); }
+  .mm .game-hud { z-index: 15; }
+  .mm .game-overlay { z-index: 20; }
+  .mm .tip-rotate { display: none; }
+  @media (orientation: portrait) and (max-width: 700px) { .mm .tip-rotate { display: block; } }
+
+  /* ── The rascals ─────────────────────────────────────────── */
+  /* a hiding place: the box ends inside the headboard / basket / chest / wardrobe, whose cut-out
+     piece then draws the real edge in front */
+  .mm-clip { position: absolute; overflow: hidden; pointer-events: none; }
+  .mm-free { position: absolute; pointer-events: none; translate: -50% -100%; }
+  .mm-who {
+    position: relative; display: block; width: 100%; padding: 0; border: 0; background: none;
+    cursor: pointer; pointer-events: auto; will-change: transform;
+  }
+  .mm-clip > .mm-who { position: absolute; left: 0; top: 0; }
+  .mm-who > img { display: block; width: 100%; height: auto; pointer-events: none; filter: brightness(var(--b, 1)) saturate(1.06) blur(var(--blur, 0px)); }
+  .mm-who.is-flip > img, .mm-who.is-flip > .mm-lit, .mm-who.is-flip > .mm-ao { transform: scaleX(-1); }
+  .mm-who:focus-visible { outline: 4px solid #ffd700; outline-offset: 4px; border-radius: 20px; }
+  /* the room's light on each character: lamp glow, moonlight, floor bounce and the pink ambience,
+     cut to the character's own shape */
+  .mm-lit, .mm-ao {
+    position: absolute; inset: 0; pointer-events: none;
+    -webkit-mask: var(--src) center / 100% 100% no-repeat; mask: var(--src) center / 100% 100% no-repeat;
+  }
+  .mm-lit { background: var(--light); mix-blend-mode: soft-light; }
+  .mm-ao { background: var(--ao, none); mix-blend-mode: multiply; }
+  .mm-tiptoe > .mm-who > img { animation: mm-tiptoe 0.42s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+  @keyframes mm-tiptoe { from { translate: 0 0; rotate: -4deg; } to { translate: 0 -5px; rotate: 4deg; } }
+  /* grounding: a soft shadow where they stand, and a faint reflection in the shiny wood */
+  .mm-shadow {
+    position: absolute; left: 50%; bottom: 0; width: 86%; height: 14%; translate: -50% 45%; pointer-events: none; z-index: -1;
+    border-radius: 50%; background: radial-gradient(ellipse closest-side, rgba(60, 12, 20, 0.55), rgba(60, 12, 20, 0.22) 55%, transparent);
+  }
+  .mm-reflect {
+    position: absolute; left: 0; top: 100%; width: 100%; height: auto; pointer-events: none; z-index: -2;
+    transform: scaleY(-1); transform-origin: 50% 0; opacity: 0.16; filter: blur(2px) saturate(1.1);
+    -webkit-mask: linear-gradient(to top, rgba(0,0,0,0.9), transparent 45%); mask: linear-gradient(to top, rgba(0,0,0,0.9), transparent 45%);
+  }
+  .mm-reflect.is-flip { transform: scale(-1, -1); }
+
+  /* the prank bubble with a countdown ring */
+  .mm-prank {
+    position: absolute; width: clamp(40px, 4.8vw, 60px); aspect-ratio: 1; translate: -50% -100%;
+    display: grid; place-items: center; border-radius: 50%;
+    background: conic-gradient(#ffd700 var(--left, 100%), rgba(255, 255, 255, 0.25) 0);
+    box-shadow: 0 6px 16px rgba(30, 0, 25, 0.4);
+    animation: mm-pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  }
+  .mm-prank span { width: 82%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: #fff; }
+  .mm-prank svg { width: 72%; height: 72%; }
+  @keyframes mm-pop { from { scale: 0.2; opacity: 0; } }
+  .mm-say {
+    position: absolute; translate: -50% -100%; white-space: nowrap;
+    padding: 0.4rem 0.9rem; border-radius: 16px; background: #fff; color: #4a1340 !important;
+    font-family: var(--font-display); font-weight: 800; font-size: clamp(0.95rem, 2vw, 1.2rem);
+    box-shadow: 0 6px 16px rgba(30, 0, 25, 0.35); animation: mm-say 1.4s ease-out forwards;
+  }
+  @keyframes mm-say { 0% { opacity: 0; scale: 0.5; } 15% { opacity: 1; scale: 1.05; } 25%, 80% { scale: 1; opacity: 1; } 100% { opacity: 0; translate: -50% -160%; } }
+  .mm-burst { position: absolute; width: 0; height: 0; }
+  .mm-burst i {
+    position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; background: var(--c);
+    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+    animation: mm-burst 0.8s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+  }
+  @keyframes mm-burst { from { scale: 0.3; opacity: 1; } to { translate: var(--dx) var(--dy); scale: 1; rotate: 140deg; opacity: 0; } }
+
+  /* the mess: socks and slippers resting on real surfaces, lit and shadowed like the room */
+  .mm-mess { position: absolute; translate: -50% -100%; width: var(--w); pointer-events: none; animation: mm-land 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+  .mm-mess svg { display: block; width: 100%; height: auto; rotate: var(--r); filter: brightness(var(--b, 1)) drop-shadow(0 3px 3px rgba(50, 10, 30, 0.45)); }
+  .mm-mess.is-hang { translate: -50% 0; }
+  .mm-mess.is-hang svg { transform-origin: 50% 0; animation: mm-sway 2.2s ease-in-out infinite alternate; }
+  @keyframes mm-sway { from { rotate: -8deg; } to { rotate: 8deg; } }
+  @keyframes mm-land { from { opacity: 0; transform: translateY(-120%) scale(0.5); } }
+  .mm-crumb { position: absolute; width: 0.45%; aspect-ratio: 1; border-radius: 40%; background: #d99a3e; box-shadow: 0 1px 1px rgba(60, 20, 0, 0.5); }
+  .mm.is-tidying .mm-mess, .mm.is-tidying .mm-crumb { transition: opacity 0.6s, scale 0.6s; opacity: 0; scale: 0.2; }
+
+  /* the decoy: just the laundry basket wiggling */
+  .mm-decoy { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; }
+  .mm-decoy:focus-visible { outline: 4px solid #ffd700; outline-offset: 4px; border-radius: 16px; }
+
+  /* helpers: Snack Attack's waffle and Story Roary's story, standing in the room */
+  .mm-helper { position: absolute; translate: -50% -100%; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; animation: mm-pop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+  .mm-helper > .mm-who { pointer-events: none; }
+  .mm-helper b {
+    position: absolute; left: 50%; bottom: 100%; translate: -50% -4px; white-space: nowrap;
+    padding: 0.25rem 0.7rem; border-radius: 999px; background: #ffd700; color: #4a1340;
+    font-family: var(--font-display); font-weight: 900; font-size: 0.95rem; box-shadow: 0 4px 10px rgba(30, 0, 25, 0.35);
+    animation: mm-hop 1.2s ease-in-out infinite alternate;
+  }
+  @keyframes mm-hop { to { translate: -50% -12px; } }
+  .mm-storylight { inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity 0.6s; background: radial-gradient(ellipse 60% 50% at 50% 70%, rgba(255, 215, 140, 0.3), transparent 70%); mix-blend-mode: screen; }
+  .mm.is-story .mm-storylight { opacity: 1; }
+
+  /* bedtime scenes, staged in the room */
+  .mm-scene { position: absolute; translate: -50% -100%; pointer-events: none; animation: mm-pop 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+  .mm-scene > .mm-who { pointer-events: none; cursor: default; }
+  .mm-lantern { position: absolute; translate: -50% -50%; width: 26%; aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle closest-side, rgba(255, 220, 130, 0.55), rgba(255, 200, 110, 0.18) 55%, transparent); mix-blend-mode: screen;
+    animation: mm-glow 2.4s ease-in-out infinite alternate; }
+  @keyframes mm-glow { to { opacity: 0.7; scale: 1.06; } }
+  .mm-zzz { position: absolute; translate: -50% -100%; font-family: var(--font-display); font-weight: 900; font-size: clamp(1.4rem, 3.4vw, 2.4rem); color: #fff; text-shadow: 0 0 14px rgba(200, 170, 255, 0.9); animation: mm-zzz 2.2s ease-in-out infinite; }
+  @keyframes mm-zzz { 50% { translate: -30% -130%; opacity: 0.6; } }
+  .mm-wow {
+    position: absolute; left: 50%; top: 22%; translate: -50% 0; white-space: nowrap;
+    font-family: var(--font-display); font-weight: 900; font-size: clamp(2.4rem, 8vw, 5.6rem); color: #ffd700;
+    -webkit-text-stroke: 3px #5a1a4f; paint-order: stroke fill; text-shadow: 0 0 24px rgba(255, 215, 0, 0.6), 0 6px 0 #5a1a4f; animation: mm-pop 0.6s cubic-bezier(0.3, 1.7, 0.5, 1) both;
+  }
+
+  .mm .mm-cardart { width: clamp(100px, 20vw, 160px); margin: -0.5rem auto 0.4rem; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.4)); }
+  .mm .mm-stats { font-weight: 800; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mm-tiptoe > .mm-who > img, .mm-occ.is-wiggle, .mm-helper b, .mm-zzz, .mm-lantern, .mm-mess.is-hang svg { animation: none; }
+  }
+  </style>
+</head>
+<body class="home game-page night">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="logo" href="index.html" aria-label="Snuggeroo home">
+        <span class="logo-mark" aria-hidden="true">🌙</span>
+        SNUGGEROO
+      </a>
+      <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav">☰</button>
+      <nav class="nav" id="nav" aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="characters.html">Characters</a>
+        <a href="games.html" aria-current="page">Games</a>
+        <a href="about.html">About</a>
+        <a href="stay-connected.html" class="nav-cta">Stay Connected</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="mm" id="mm" aria-label="Midnight Mischief game">
+      <img class="mm-fill" src="images/mischief/bedroom.webp" alt="" aria-hidden="true">
+      <div class="mm-room" id="mm-room">
+        <img class="mm-bg" src="images/mischief/bedroom.webp" width="2000" height="1125"
+             alt="A cosy plush bedroom at night: a fluffy pink bed under a round moonlit window, a wardrobe with its door ajar, a moon lamp, a laundry basket and a toy chest">
+        <div class="mm-layer" id="mm-mess" aria-hidden="true"></div>
+        <div class="mm-layer" id="mm-actors"></div>
+        <img class="mm-occ" data-occ="headboard" src="images/mischief/occ-headboard.webp" alt="" aria-hidden="true">
+        <img class="mm-occ" data-occ="wardrobe" src="images/mischief/occ-wardrobe.webp" alt="" aria-hidden="true">
+        <img class="mm-occ" data-occ="basket" src="images/mischief/occ-basket.webp" alt="" aria-hidden="true">
+        <img class="mm-occ" data-occ="chest" src="images/mischief/occ-chest.webp" alt="" aria-hidden="true">
+        <div class="mm-layer" id="mm-front"></div>
+        <div class="mm-grade" aria-hidden="true"></div>
+        <div class="mm-storylight" aria-hidden="true"></div>
+        <div class="mm-sun" aria-hidden="true"></div>
+        <div class="mm-layer mm-ui" id="mm-ui"></div>
+      </div>
+      <div class="mm-shade" aria-hidden="true"></div>
+
+      <div class="game-hud">
+        <a class="hud-pill hud-back" href="games.html">← <span class="hide-sm">Back to </span>Games</a>
+        <div class="hud-stats">
+          <span class="hud-pill hud-level" id="mm-night">Night 1 of 5</span>
+          <span class="hud-pill hud-score" id="mm-moon" style="--p:0%" aria-label="Sleepy moon: 0 of 4">🌙 0 / 4</span>
+          <button class="hud-pill hud-sound" id="mm-sound" type="button" aria-pressed="false" aria-label="Sound on. Tap to mute">🔊</button>
+        </div>
+      </div>
+
+      <!-- Start -->
+      <div class="game-overlay" id="mm-start">
+        <div class="game-card">
+          <img class="mm-cardart" src="images/mischief/nighty-lantern.webp" alt="Nighty Light holding a glowing star lantern">
+          <h1>Midnight Mischief</h1>
+          <p>The Bed Heads are up to no good! <b>Zap</b> and <b>Zippy</b> keep sneaking out to swap the slippers, hide the socks and drop waffle crumbs everywhere.</p>
+          <p>Tap them to stop their pranks. Every catch makes them a little sleepier. Fill the 🌙 to get them back to bed!</p>
+          <p class="small tip-rotate">📱 Tip: turn your phone sideways to see the whole room.</p>
+          <button class="btn btn-gold" id="mm-btn-start" type="button">Let's go! 🌙</button>
+        </div>
+      </div>
+
+      <!-- Night intro -->
+      <div class="game-overlay" id="mm-intro" hidden>
+        <div class="game-card">
+          <span class="level-kicker" id="mm-intro-tag">Night 1</span>
+          <h2 id="mm-intro-title">Catch 4 pranks!</h2>
+          <p id="mm-intro-tip"></p>
+          <span class="countdown" id="mm-count" aria-live="polite">3</span>
+        </div>
+      </div>
+
+      <!-- Night done -->
+      <div class="game-overlay" id="mm-done" hidden>
+        <div class="game-card" role="status" aria-live="polite">
+          <div class="celebrate" aria-hidden="true"></div>
+          <h2 id="mm-done-title">Night 1: fast asleep! 💤</h2>
+          <p class="end-msg" id="mm-done-msg"></p>
+          <p class="small mm-stats" id="mm-done-stats"></p>
+          <button class="btn btn-gold" id="mm-btn-next" type="button">Next night ➜</button>
+        </div>
+      </div>
+
+      <!-- Morning -->
+      <div class="game-overlay game-overlay--win" id="mm-win" hidden>
+        <div class="celebrate celebrate--big" aria-hidden="true"></div>
+        <div class="game-card" role="status" aria-live="polite">
+          <h2>Good morning! ☀️</h2>
+          <p class="end-msg">You kept the Bed Heads out of mischief all week… but look at that hair!</p>
+          <p class="small mm-stats" id="mm-win-stats"></p>
+          <button class="btn btn-gold" id="mm-btn-replay" type="button">Play again 🌙</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/main.js"></script>
+  <script>
+  /* Midnight Mischief: tap Zap and Zippy to stop their pranks and fill the sleepy moon.
+     The Bed Heads hide behind real parts of the room (the headboard, the wardrobe, the laundry basket
+     and the toy chest are cut out of the picture and laid back over them), tiptoe across the rug (Zap)
+     or zoom across the shiny floor (Zippy). Each one is lit by the room: lamp glow, moonlight, floor
+     bounce and the pink ambience, with shadows where they stand.
+     One game clock drives everything (paused when the tab is hidden, slowed by Story Roary's story).
+     Plain JS; sounds are synthesised. Inside this function so its names can't clash with js/main.js. */
+  (() => {
+    const $ = (id) => document.getElementById(id);
+    const stage = $('mm'), roomEl = $('mm-room'), actorsEl = $('mm-actors'), messEl = $('mm-mess'), uiEl = $('mm-ui'), frontEl = $('mm-front');
+    const screens = { start: $('mm-start'), intro: $('mm-intro'), done: $('mm-done'), win: $('mm-win') };
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const pick = (list) => list[Math.floor(Math.random() * list.length)];
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const ART = 'images/mischief/';
+
+    /* ── The nights ──────────────────────────────────────────── */
+    const NIGHTS = [
+      { goal: 4,  max: 1, every: 2400, stay: 3600, zap: true, zippy: false, title: 'Catch Zap 4 times!', tip: 'Zap is sneaking about. Look for wild pink hair peeking out from behind things, and tap before the prank happens!' },
+      { goal: 6,  max: 1, every: 2200, stay: 3200, zoom: 2600, zap: true, zippy: true, title: 'Catch them 6 times!', tip: 'Zippy is awake too! Zippy is FAST — tap while Zippy zooms across the floor.' },
+      { goal: 7,  max: 2, every: 2000, stay: 3000, zoom: 2400, zap: true, zippy: true, decoy: true, title: 'Catch them 7 times!', tip: 'Both at once! And watch out… sometimes it’s just the laundry basket wiggling.' },
+      { goal: 8,  max: 2, every: 1800, stay: 2700, zoom: 2200, zap: true, zippy: true, decoy: true, helpers: true, title: 'Catch them 8 times!', tip: 'Friends are here to help: tap Snack Attack for a waffle that stops Zippy, or Story Roary for a slow, sleepy story.' },
+      { goal: 10, max: 2, every: 1500, stay: 2400, zoom: 2000, zap: true, zippy: true, decoy: true, helpers: true, title: 'The big night: 10 catches!', tip: 'The Bed Heads are bursting with energy. Fill the moon and they’ll finally sleep… until morning!' },
+    ];
+
+    /* ── The bedroom (measured on images/mischief/bedroom.webp, % of the picture) ── */
+    const PIC = { w: 2000, h: 1125 };
+    const ASPECT = PIC.w / PIC.h;
+    const VIEW = { top: 23, bottom: 97 };                         // always on screen, clear of the top bar
+    // the cut-out pieces laid over the Bed Heads (from tools/make-mischief-room.py)
+    const OCC = {
+      headboard: { x: 33.85, y: 34.22, w: 27.00, h: 18.13 },
+      wardrobe:  { x: 0.00,  y: 21.51, w: 21.35, h: 53.69 },
+      basket:    { x: 73.50, y: 60.62, w: 9.15,  h: 14.40 },
+      chest:     { x: 82.55, y: 57.33, w: 17.45, h: 20.27 },
+    };
+    // hiding spots. rise: up from behind an edge (x = middle, edge = where the edge is). side: out from behind
+    // the wardrobe's right edge. w: the rascal's width (% of the picture); show: how much of them peeks out;
+    // deep: how far below the edge the hiding box goes (inside the piece in front)
+    const SPOTS = [
+      { id: 'head1',    kind: 'rise', x: 42.3, edge: 36.9, w: 6.2, show: 0.55, deep: 7, far: true },
+      { id: 'head2',    kind: 'rise', x: 47.3, edge: 34.6, w: 6.2, show: 0.55, deep: 7, far: true },
+      { id: 'head3',    kind: 'rise', x: 52.4, edge: 36.9, w: 6.2, show: 0.55, deep: 7, far: true },
+      { id: 'basket',   kind: 'rise', x: 77.6, edge: 64.3, w: 5.3, show: 0.58, deep: 5 },
+      { id: 'chest',    kind: 'rise', x: 88.6, edge: 58.6, w: 6.8, show: 0.6, deep: 6 },
+      { id: 'wardrobe', kind: 'side', edge: 21.2, floor: 70.8, w: 7.6, show: 0.62 },
+    ];
+    const RUG = { floor: 77.6, w: 8.8, stop: 16 };               // Zap tiptoes in across the rug
+    const LANE = { floor: 93.5, w: 12.5 };                       // Zippy zooms across the shiny floor
+    const LAMP = { x: 75, y: 43 }, MOON = { x: 47, y: 22 };
+    const AR = { 'zap-shhh': 503 / 332, 'zap-caught': 490 / 328, 'zippy-zoom': 648 / 620, 'zippy-caught': 717 / 520,
+                 'bedheads-yawn': 622 / 760, 'bedheads-asleep': 630 / 760, 'bedheads-morning': 649 / 820, 'nighty-lantern': 709 / 520,
+                 'snack-attack': 856 / 560, 'story-roary': 752 / 560 };
+    // where mess lands: [x, y (where it rests), size, 'hang' if it dangles]
+    const MESS_SPOTS = [[42, 63.5, 3.2], [51, 66.5, 3.4], [58, 63.8, 3.2], [12, 76.5, 3.4], [24, 75.5, 3.4],
+                        [33, 86, 3.8], [60, 89, 3.8], [70, 84, 3.6], [94, 86, 3.8], [73.5, 51.6, 2.6],
+                        [37, 39.4, 2.4], [57.6, 39.2, 2.4], [28.7, 36.6, 2.4, 'hang'], [66, 36.6, 2.4, 'hang']];
+    let view = { l: 0, w: 100, narrow: false };
+
+    Object.entries(OCC).forEach(([name, b]) => {
+      Object.assign(roomEl.querySelector(`[data-occ="${name}"]`).style, { left: `${b.x}%`, top: `${b.y}%`, width: `${b.w}%`, height: `${b.h}%` });
+    });
+
+    function fitRoom() {
+      const W = stage.clientWidth, H = stage.clientHeight;
+      const hud = stage.querySelector('.game-hud');
+      const hudBottom = hud ? hud.getBoundingClientRect().bottom - stage.getBoundingClientRect().top + 6 : 0;
+      const narrow = W / H < 1;
+      let s, left, top;
+      if (!narrow) {
+        const cover = Math.max(W / PIC.w, H / PIC.h);
+        const fit = (H - hudBottom) / (((VIEW.bottom - VIEW.top) / 100) * PIC.h);
+        s = Math.min(cover, fit);
+        const w = PIC.w * s, h = PIC.h * s;
+        left = w <= W ? (W - w) / 2 : Math.min(0, Math.max(W - w, (W - w) * 0.5));
+        top = Math.min(hudBottom - (VIEW.top / 100) * h, H - (VIEW.bottom / 100) * h);
+        top = Math.min(top, 0) > H - h ? Math.min(top, 0) : Math.max(H - h, Math.min(top, 0));
+      } else {
+        s = Math.max(W / (PIC.w * 0.52), (H * 0.68) / PIC.h);
+        const w = PIC.w * s, h = PIC.h * s;
+        left = Math.min(0, Math.max(W - w, W / 2 - 0.55 * w));   // centred on the bed
+        top = H - h;
+      }
+      const w = PIC.w * s;
+      Object.assign(roomEl.style, { left: `${left}px`, top: `${top}px`, width: `${w}px` });
+      view = { l: Math.max(0, (-left / w) * 100), w: Math.min(100, (W / w) * 100), narrow };
+    }
+    window.addEventListener('resize', fitRoom);
+    const visible = (x, margin = 3) => x - margin >= view.l && x + margin <= view.l + view.w;
+
+    /* ── The room's light on a character standing at (x, y) ──────
+       warm lamp glow on the side facing the lamp, a cool moonlit rim from the window behind,
+       warm bounce from the wooden floor (when standing on it), and the room's pink ambience. */
+    function lightAt(x, y, opts = {}) {
+      const dl = Math.hypot((x - LAMP.x) * ASPECT, y - LAMP.y);
+      const dm = Math.hypot((x - MOON.x) * ASPECT, y - MOON.y);
+      const warm = clamp(1 - dl / 70, 0.12, 0.9);
+      const cool = clamp(1 - dm / 110, 0.2, 0.75);
+      let toLamp = (Math.atan2((LAMP.x - x) * ASPECT, -(LAMP.y - y)) * 180) / Math.PI;     // CSS angle towards the lamp
+      if (opts.flip) toLamp = -toLamp;                // the light layer is mirrored with a flipped character
+      const layers = [
+        `linear-gradient(${toLamp + 180}deg, rgba(255, 178, 92, ${warm.toFixed(2)}) 0%, rgba(255, 178, 92, 0) 70%)`,
+        `linear-gradient(180deg, rgba(150, 140, 255, ${(cool * 0.8).toFixed(2)}) 0%, rgba(150, 140, 255, 0) 32%)`,
+      ];
+      if (opts.floor) layers.push('linear-gradient(0deg, rgba(255, 150, 70, 0.55) 0%, rgba(255, 150, 70, 0) 38%)');
+      layers.push('linear-gradient(rgba(255, 110, 190, 0.22), rgba(255, 110, 190, 0.22))');
+      // further back = a touch darker and softer, like the room
+      const depth = clamp((y - 35) / 60, 0, 1);
+      return { light: layers.join(','), b: (0.86 + 0.12 * depth).toFixed(3), blur: depth < 0.15 ? '0.4px' : '0px' };
+    }
+
+    /* a character with the room's light, cut to their shape */
+    function makeWho(name, label, opts = {}) {
+      const b = document.createElement(opts.tag || 'button');
+      if (!opts.tag) b.type = 'button';
+      b.className = 'mm-who' + (opts.flip ? ' is-flip' : '');
+      if (label) b.setAttribute('aria-label', label);
+      b.innerHTML = `<img alt="" draggable="false"><span class="mm-lit"></span><span class="mm-ao"></span>`;
+      setPose(b, name, opts.src);
+      return b;
+    }
+    function setPose(b, name, src) {
+      const url = src || `${ART}${name}.webp`;
+      b.querySelector('img').src = url;
+      b.style.setProperty('--src', `url("${url}")`);
+    }
+    function light(b, x, y, opts) {
+      const l = lightAt(x, y, { ...opts, flip: b.classList.contains('is-flip') });
+      b.style.setProperty('--light', l.light);
+      b.style.setProperty('--b', l.b);
+      b.style.setProperty('--blur', l.blur);
+      if (opts && opts.ao) b.style.setProperty('--ao', opts.ao);
+    }
+    const hOf = (name, w) => (w * AR[name] * PIC.w) / PIC.h;     // a picture's height, as % of the room's height
+
+    /* ── Sound (synthesised) ──────────────────────────────────── */
+    let ctx = null, muted = false;
+    const soundBtn = $('mm-sound');
+    function initSound() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!ctx) ctx = new AC();
+      if (ctx.state === 'suspended') ctx.resume();
+    }
+    function tone(freq, at, dur, vol, type = 'triangle', slideTo = 0) {
+      if (!ctx || muted) return;
+      const t = ctx.currentTime + at, o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, t);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + dur + 0.05);
+    }
+    const SFX = {
+      peek:   () => tone(500, 0, 0.12, 0.05, 'sine', 760),
+      zoom:   () => { tone(300, 0, 0.5, 0.05, 'sawtooth', 900); tone(600, 0.05, 0.4, 0.02, 'sine', 1400); },
+      catch:  () => { const f = pick([659.25, 783.99, 880]); tone(f, 0, 0.2, 0.12); tone(f * 1.5, 0.06, 0.28, 0.09); tone(f * 2, 0.12, 0.3, 0.05, 'sine'); },
+      giggle: () => [880, 1046.5, 932, 1174.66, 1046.5].forEach((f, i) => tone(f, 0.05 + i * 0.07, 0.09, 0.05, 'sine')),
+      prank:  () => { tone(330, 0, 0.16, 0.09, 'triangle', 600); tone(250, 0.12, 0.25, 0.08, 'triangle', 180); },
+      oops:   () => tone(400, 0, 0.18, 0.05, 'sine', 300),
+      help:   () => [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * 0.06, 0.3, 0.06)),
+      count:  () => tone(659.25, 0, 0.15, 0.08),
+      go:     () => { tone(1046.5, 0, 0.35, 0.09); tone(1318.5, 0.05, 0.35, 0.06); },
+      yawn:   () => tone(520, 0, 1.0, 0.07, 'sine', 220),
+      lullaby: () => [659.25, 587.33, 523.25, 392, 523.25].forEach((f, i) => tone(f, i * 0.32, 0.6, 0.07, 'sine')),
+      morning: () => [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((f, i) => tone(f, i * 0.11, 0.5, 0.08)),
+    };
+    soundBtn.addEventListener('click', () => {
+      muted = !muted;
+      soundBtn.textContent = muted ? '🔇' : '🔊';
+      soundBtn.setAttribute('aria-pressed', String(muted));
+      soundBtn.setAttribute('aria-label', muted ? 'Sound off. Tap to unmute' : 'Sound on. Tap to mute');
+      if (!muted) initSound();
+    });
+
+    /* ── Drawn mess: a lavender striped sock and a fluffy pink slipper ── */
+    const SOCK = `<svg viewBox="0 0 60 64" aria-hidden="true"><path d="M20 3h18v28c0 3 1.5 5 4.5 6.5l7 3.5c5.5 3 7 9.5 3 14s-10 4.5-15.5 1.5L21.5 49C15.5 45.5 13 41 13 35V3z" fill="#c4a0ff"/><path d="M20 9h18v6H20zM20 21h18v6H20z" fill="#fff" opacity=".9"/><path d="M39 49c3 3.5 8 4.5 12 2.5" stroke="#a983f0" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M18 3h22v5H18z" fill="#d9c2ff"/><path d="M24 8v40" stroke="#fff" stroke-opacity=".25" stroke-width="3"/></svg>`;
+    const SLIPPER = `<svg viewBox="0 0 64 40" aria-hidden="true"><ellipse cx="32" cy="26" rx="29" ry="12" fill="#e2659e"/><ellipse cx="30" cy="22" rx="26" ry="11" fill="#ff8fc4"/><ellipse cx="25" cy="21" rx="15" ry="6.5" fill="#b8467a"/><ellipse cx="25" cy="20" rx="13" ry="5" fill="#ffd0e6"/><circle cx="48" cy="15" r="8" fill="#fff"/><circle cx="46" cy="13" r="3.5" fill="#ffe4f1"/></svg>`;
+    const WAFFLE = `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#e8a64a"/><path d="M9 14h22M8 20h24M9 26h22M14 9v22M20 8v24M26 9v22" stroke="#b97224" stroke-width="2.4"/></svg>`;
+    const PRANK_ICON = { sock: SOCK, slipper: SLIPPER, waffle: WAFFLE };
+
+    /* ── Game state and clock ─────────────────────────────────── */
+    let state = 'idle';
+    let night = 0, caught = 0, missed = 0, totalCaught = 0, totalMissed = 0;
+    let clock = 0, lastFrame = 0, slow = 1, slowUntil = 0, nextArrival = 0, nextHelper = 0;
+    let actors = [], helper = null, waffleFor = 0, decoy = null;
+    let timers = [];
+    const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+    const sleepiness = () => Math.min(1, caught / NIGHTS[night].goal);
+
+    function show(name) { Object.entries(screens).forEach(([k, el]) => { el.hidden = k !== name; }); }
+    function updateHUD() {
+      const nt = NIGHTS[night], moon = $('mm-moon');
+      $('mm-night').textContent = `Night ${night + 1} of ${NIGHTS.length}`;
+      moon.textContent = `🌙 ${caught} / ${nt.goal}`;
+      moon.style.setProperty('--p', `${(caught / nt.goal) * 100}%`);
+      moon.classList.toggle('met', caught >= nt.goal);
+      moon.setAttribute('aria-label', `Sleepy moon: ${caught} of ${nt.goal}`);
+    }
+
+    /* little effects, on the top layer */
+    function ui(x, y, el) { el.style.left = `${x}%`; el.style.top = `${y}%`; uiEl.appendChild(el); return el; }
+    function sayAt(x, y, text) { const s = document.createElement('span'); s.className = 'mm-say'; s.textContent = text; ui(x, y, s); setTimeout(() => s.remove(), 1500); }
+    function burst(x, y) {
+      const b = document.createElement('span'); b.className = 'mm-burst';
+      const cols = ['#ffd700', '#fff', '#ff9ed2', '#7ee0e0', '#c9b6ff'];
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2, d = rnd(35, 75), s = document.createElement('i');
+        s.style.cssText = `--c:${cols[i % cols.length]};--dx:${(Math.cos(a) * d).toFixed(0)}px;--dy:${(Math.sin(a) * d).toFixed(0)}px`;
+        b.appendChild(s);
+      }
+      ui(x, y, b); setTimeout(() => b.remove(), 900);
+    }
+    function prankBubble(x, y, kind) {
+      const p = document.createElement('span'); p.className = 'mm-prank';
+      p.innerHTML = `<span>${PRANK_ICON[kind]}</span>`;
+      return ui(x, y, p);
+    }
+    function mess(kind) {
+      const spots = MESS_SPOTS.filter(([mx]) => visible(mx, 2));
+      const [x, y, size, hang] = pick(spots.length ? spots : MESS_SPOTS);
+      const m = document.createElement('span');
+      m.className = 'mm-mess' + (hang ? ' is-hang' : '');
+      const depth = clamp((y - 35) / 60, 0, 1);
+      m.style.cssText = `left:${x}%;top:${y}%;--w:${size}%;--r:${rnd(-35, 35).toFixed(0)}deg;--b:${(0.82 + 0.15 * depth).toFixed(2)}`;
+      m.innerHTML = PRANK_ICON[kind];
+      messEl.appendChild(m);
+    }
+    function crumbs(x0, x1, y) {
+      for (let i = 0; i < 16; i++) {
+        const c = document.createElement('span'); c.className = 'mm-crumb';
+        c.style.cssText = `left:${(x0 + ((x1 - x0) * i) / 15 + rnd(-1, 1)).toFixed(1)}%;top:${(y + rnd(-1.2, 1)).toFixed(1)}%`;
+        messEl.appendChild(c);
+      }
+    }
+
+    /* ── A rascal comes out to play ──────────────────────────────
+       Each appearance is a small timeline on the game clock: arrive → prank (ring counts down)
+       → (prank happens) → leave. Tapping in time shows the caught pose and sends them off. */
+    function spawnHide() {
+      const nt = NIGHTS[night];
+      const taken = actors.map((a) => a.spotKey);
+      const free = SPOTS.filter((s) => !taken.includes(s.id) && !(decoy && s.id === 'basket') &&
+        (s.kind === 'rise' ? visible(s.x, s.w / 2) : visible(s.edge + 2, 2)));
+      if (!free.length) return false;
+      const spot = pick(free);
+      const name = 'zap-shhh';
+      const h = hOf(name, spot.w);
+      const clip = document.createElement('div'); clip.className = 'mm-clip';
+      let cx, cy;
+      if (spot.kind === 'rise') {
+        Object.assign(clip.style, { left: `${spot.x - spot.w / 2}%`, top: `${spot.edge - h}%`, width: `${spot.w}%`, height: `${h + spot.deep}%` });
+        cx = spot.x; cy = spot.edge - h * spot.show;
+      } else {
+        Object.assign(clip.style, { left: `${spot.edge - 4}%`, top: `${spot.floor - h}%`, width: `${spot.w + 4}%`, height: `${h + 2}%` });
+        cx = spot.edge + spot.w * (spot.show - 0.5); cy = spot.floor - h;
+      }
+      const el = makeWho(name, 'Catch Zap!');
+      el.style.height = `${(h / (h + (spot.kind === 'rise' ? spot.deep : 2))) * 100}%`;
+      el.style.width = spot.kind === 'rise' ? '100%' : `${(spot.w / (spot.w + 4)) * 100}%`;
+      // light, plus a soft contact shadow where the piece in front meets them
+      const ao = spot.kind === 'rise'
+        ? `linear-gradient(180deg, transparent ${(spot.show * 100 - 16).toFixed(0)}%, rgba(45, 10, 40, 0.6) ${(spot.show * 100 + 2).toFixed(0)}%)`
+        : `linear-gradient(90deg, rgba(45, 10, 40, 0.55) ${((1 - spot.show) * 100 - 2).toFixed(0)}%, transparent ${((1 - spot.show) * 100 + 16).toFixed(0)}%)`;
+      light(el, cx, spot.kind === 'rise' ? spot.edge : spot.floor - h / 2, { ao, floor: spot.kind === 'side' });
+      clip.appendChild(el);
+      actorsEl.appendChild(clip);
+      const a = { who: 'zap', spotKey: spot.id, el, box: clip, t0: clock, stay: nt.stay * (1 + 0.5 * sleepiness()),
+        prank: pick(['sock', 'slipper', 'sock']), state: 'in', showX: cx, showY: cy };
+      a.update = (t) => {
+        const L = t - a.t0, IN = 500, OUT = 420;
+        let k;
+        if (a.state === 'caught') {
+          const c = t - a.caughtAt;
+          k = c < 850 ? 1 : 1 - Math.min(1, (c - 850) / OUT);
+          if (c > 850 + OUT) return a.done();
+        } else if (L < IN) k = L / IN;
+        else if (L < IN + a.stay) {
+          k = 1;
+          if (!a.ring) { a.ring = prankBubble(a.showX, a.showY - 1.5, a.prank); SFX.peek(); }
+          a.ring.style.setProperty('--left', `${(1 - (L - IN) / a.stay) * 100}%`);
+        } else {
+          if (a.state !== 'pranked') { a.state = 'pranked'; a.ring?.remove(); missedPrank(a); }
+          k = 1 - Math.min(1, (L - IN - a.stay) / OUT);
+          if (L > IN + a.stay + OUT) return a.done();
+        }
+        const e = k * k * (3 - 2 * k);
+        if (spot.kind === 'rise') {
+          const hidden = ((h + spot.deep) / h) * 100, shown = (1 - spot.show) * 100;   // % of their own height
+          el.style.transform = `translateY(${(hidden + (shown - hidden) * e).toFixed(2)}%)`;
+        } else {
+          // slide right from fully behind the wardrobe to leaning out past its edge
+          const endPct = ((4 - spot.w * (1 - spot.show)) / spot.w) * 100;
+          el.style.transform = `translateX(${(-100 + (endPct + 100) * e).toFixed(2)}%)`;
+        }
+      };
+      return addActor(a, el);
+    }
+
+    function spawnWalk() {          // Zap tiptoes in across the rug
+      const nt = NIGHTS[night];
+      if (actors.some((a) => a.spotKey === 'walk')) return false;
+      const w = RUG.w, startX = Math.max(view.l, 0) - w, stopX = view.narrow ? view.l + 12 : RUG.stop;
+      if (!visible(stopX, w / 2)) return false;
+      const floor = view.narrow ? 90 : RUG.floor;
+      const h = hOf('zap-shhh', w);
+      const box = document.createElement('div'); box.className = 'mm-free mm-tiptoe';
+      Object.assign(box.style, { width: `${w}%`, top: `${floor}%` });
+      const el = makeWho('zap-shhh', 'Catch Zap!');
+      box.appendChild(el);
+      const sh = document.createElement('span'); sh.className = 'mm-shadow'; box.appendChild(sh);
+      actorsEl.appendChild(box);
+      const a = { who: 'zap', spotKey: 'walk', el, box, t0: clock, stay: nt.stay * (1 + 0.5 * sleepiness()), prank: pick(['slipper', 'sock']), state: 'in' };
+      a.update = (t) => {
+        const L = t - a.t0, IN = 1300, OUT = 1000;
+        let x;
+        if (a.state === 'caught') {
+          const c = t - a.caughtAt;
+          x = c < 850 ? a.x : a.x + (startX - a.x) * Math.min(1, (c - 850) / OUT);
+          if (c > 850 + OUT) return a.done();
+        } else if (L < IN) x = startX + (stopX - startX) * (L / IN);
+        else if (L < IN + a.stay) {
+          x = stopX;
+          if (!a.ring) { a.ring = prankBubble(stopX, floor - h - 1, a.prank); box.classList.remove('mm-tiptoe'); }
+          a.ring.style.setProperty('--left', `${(1 - (L - IN) / a.stay) * 100}%`);
+        } else {
+          if (a.state !== 'pranked') { a.state = 'pranked'; a.ring?.remove(); missedPrank(a); box.classList.add('mm-tiptoe'); el.classList.add('is-flip'); }
+          x = stopX + (startX - stopX) * Math.min(1, (L - IN - a.stay) / OUT);
+          if (L > IN + a.stay + OUT) return a.done();
+        }
+        if (Math.abs((a.x ?? -99) - x) > 0.3) light(el, x, floor - h / 2, { floor: true });
+        a.x = x; a.showX = x; a.showY = floor - h;
+        box.style.left = `${x}%`;
+      };
+      return addActor(a, el);
+    }
+
+    function spawnZoom() {          // Zippy zooms across the shiny floor
+      const nt = NIGHTS[night];
+      if (actors.some((a) => a.who === 'zippy')) return false;
+      const w = LANE.w, rightward = Math.random() < 0.5;
+      const xA = rightward ? view.l - w : view.l + view.w + w, xB = rightward ? view.l + view.w + w : view.l - w;
+      const h = hOf('zippy-zoom', w);
+      const box = document.createElement('div'); box.className = 'mm-free';
+      Object.assign(box.style, { width: `${w}%`, top: `${LANE.floor}%` });
+      const el = makeWho('zippy-zoom', 'Catch Zippy!', { flip: !rightward });
+      const refl = document.createElement('img'); refl.className = 'mm-reflect' + (rightward ? '' : ' is-flip'); refl.src = `${ART}zippy-zoom.webp`; refl.alt = '';
+      const sh = document.createElement('span'); sh.className = 'mm-shadow';
+      box.append(el, sh, refl);
+      actorsEl.appendChild(box);
+      const dur = (nt.zoom || 2400) * (1 + 0.6 * sleepiness());
+      const stopAt = waffleFor > 0 ? 0.5 : -1;
+      if (waffleFor > 0) waffleFor -= 1;
+      const a = { who: 'zippy', spotKey: 'zoom', el, box, refl, t0: clock, state: 'in', dur, stopAt, munch: 2600, xs: [xA, xB] };
+      SFX.zoom();
+      a.update = (t) => {
+        const L = t - a.t0;
+        let u;
+        if (a.state === 'caught') {
+          const c = t - a.caughtAt;
+          if (c < 850) u = a.u;
+          else {
+            if (!a.leaving) { a.leaving = true; setPose(el, 'zippy-zoom'); refl.src = `${ART}zippy-zoom.webp`; el.classList.toggle('is-flip', !rightward); }
+            u = a.u + Math.min(1, (c - 850) / 700) * (1 - a.u) * 1.2;
+          }
+          if (c > 850 + 700) return a.done();
+        } else if (a.stopAt > 0) {
+          const half = dur * a.stopAt;
+          if (L < half) u = (L / half) * a.stopAt;
+          else if (L < half + a.munch) {
+            u = a.stopAt;
+            if (!a.ring) a.ring = prankBubble(xA + (xB - xA) * u, LANE.floor - h - 1, 'waffle');
+            a.ring.style.setProperty('--left', `${(1 - (L - half) / a.munch) * 100}%`);
+          } else { a.ring?.remove(); a.ring = null; u = a.stopAt + ((L - half - a.munch) / (dur * (1 - a.stopAt))) * (1 - a.stopAt); }
+        } else u = L / dur;
+        if (a.state !== 'caught' && u >= 1) {
+          if (a.state !== 'pranked') { a.state = 'pranked'; missedPrank(a); }
+          return a.done();
+        }
+        a.u = u;
+        const x = xA + (xB - xA) * u;
+        if (Math.abs((a.lx ?? -99) - x) > 1) { light(el, x, LANE.floor - h / 2, { floor: true }); a.lx = x; }
+        a.showX = x; a.showY = LANE.floor - h;
+        box.style.left = `${x}%`;
+      };
+      return addActor(a, el);
+    }
+
+    function startDecoy() {           // the laundry basket wiggles… it's just laundry
+      if (decoy || actors.some((a) => a.spotKey === 'basket') || !visible(OCC.basket.x + OCC.basket.w / 2, 4)) return;
+      const basket = roomEl.querySelector('[data-occ="basket"]');
+      basket.classList.add('is-wiggle');
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'mm-decoy'; b.setAttribute('aria-label', 'The wiggling laundry basket');
+      Object.assign(b.style, { left: `${OCC.basket.x}%`, top: `${OCC.basket.y}%`, width: `${OCC.basket.w}%`, height: `${OCC.basket.h}%` });
+      frontEl.appendChild(b);
+      decoy = { t0: clock, end: () => { basket.classList.remove('is-wiggle'); b.remove(); decoy = null; } };
+      b.addEventListener('click', () => {
+        if (state !== 'playing' || !decoy) return;
+        sayAt(OCC.basket.x + OCC.basket.w / 2, OCC.basket.y - 2, 'Just laundry!'); SFX.oops(); decoy.end();
+      });
+    }
+
+    function addActor(a, el) {
+      a.done = () => { a.ring?.remove(); a.box.remove(); actors = actors.filter((o) => o !== a); };
+      el.addEventListener('pointerdown', (e) => { e.preventDefault(); catchIt(a); });
+      el.addEventListener('click', () => catchIt(a));   // keyboard
+      actors.push(a);
+      return true;
+    }
+
+    function catchIt(a) {
+      if (state !== 'playing' || a.state === 'caught' || a.state === 'pranked') return;
+      a.state = 'caught'; a.caughtAt = clock;
+      a.ring?.remove(); a.ring = null;
+      a.box.classList.remove('mm-tiptoe');
+      setPose(a.el, `${a.who}-caught`);
+      if (a.refl) a.refl.src = `${ART}${a.who}-caught.webp`;
+      a.el.classList.remove('is-flip'); a.refl?.classList.remove('is-flip');
+      const lines = a.who === 'zap' ? ['Who, us?', 'Hee hee!', 'Shhh!'] : ['Who, me?', 'Mmmf! Waffle!', 'Zip!'];
+      sayAt(a.showX, a.showY - 1, sleepiness() > 0.5 && Math.random() < 0.5 ? '*yaaawn*' : pick(lines));
+      burst(a.showX, a.showY + 5);
+      SFX.catch(); setTimeout(() => SFX.giggle(), 180);
+      caught += 1; totalCaught += 1;
+      updateHUD();
+      if (caught >= NIGHTS[night].goal) later(bedtime, 1100);
+    }
+
+    function missedPrank(a) {
+      missed += 1; totalMissed += 1;
+      SFX.prank();
+      if (a.who === 'zippy') { const [x0, x1] = a.xs; crumbs(Math.max(view.l, Math.min(x0, x1)), Math.min(view.l + view.w, Math.max(x0, x1)), LANE.floor - 1.2); }
+      else mess(a.prank);
+    }
+
+    /* helpers (nights 4 and 5): they walk into the room, lit and shadowed like everyone else */
+    function spawnHelper() {
+      if (helper) return;
+      const kind = pick(['snack', 'story']);
+      const name = kind === 'snack' ? 'snack-attack' : 'story-roary';
+      const w = 8.5, floor = view.narrow ? 99 : 98;
+      const x = view.narrow ? view.l + view.w * 0.8 : Math.min(view.l + view.w - 7, 64);
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'mm-helper';
+      b.setAttribute('aria-label', kind === 'snack' ? 'Snack Attack: tap for a waffle to stop Zippy' : 'Story Roary: tap for a slow, sleepy story');
+      Object.assign(b.style, { left: `${x}%`, top: `${floor}%`, width: `${w}%` });
+      const who = makeWho(name, '', { tag: 'span', src: `images/characters/web/${name}.webp` });
+      light(who, x, floor - hOf(name, w) / 2, { floor: true });
+      const sh = document.createElement('span'); sh.className = 'mm-shadow';
+      b.innerHTML = `<b>${kind === 'snack' ? '🧇 Waffle!' : '📖 Story time!'}</b>`;
+      b.append(who, sh);
+      frontEl.appendChild(b);
+      helper = { el: b, t0: clock, kind };
+      b.addEventListener('click', () => {
+        if (state !== 'playing') return;
+        SFX.help();
+        if (kind === 'snack') { waffleFor = 2; sayAt(x, floor - 20, 'Zippy can’t resist a waffle!'); }
+        else { slow = 0.5; slowUntil = clock + 6000; stage.classList.add('is-story'); sayAt(x, floor - 20, 'Once upon a time…'); }
+        b.remove(); helper = null;
+      });
+    }
+
+    /* ── The game loop ────────────────────────────────────────── */
+    function frame(now) {
+      const dt = Math.min(64, now - (lastFrame || now));
+      lastFrame = now;
+      if (state === 'playing' && !document.hidden) {
+        clock += dt * slow;
+        if (slow < 1 && clock > slowUntil) { slow = 1; stage.classList.remove('is-story'); }
+        const nt = NIGHTS[night];
+        if (clock >= nextArrival && caught < nt.goal) {
+          if (actors.length < nt.max) {
+            const options = [];
+            if (nt.zap) options.push('hide', 'hide', 'hide', 'walk');
+            if (nt.zippy) options.push('zoom', 'zoom');
+            const choice = pick(options);
+            const made = choice === 'zoom' ? spawnZoom() : choice === 'walk' ? spawnWalk() : spawnHide();
+            if (made || choice !== 'walk') nextArrival = clock + nt.every * rnd(0.75, 1.25) * (1 + 0.3 * sleepiness());
+          }
+          if (nt.decoy && !decoy && Math.random() < 0.18) startDecoy();
+        }
+        if (decoy && clock - decoy.t0 > 2400) decoy.end();
+        if (nt.helpers && !helper && clock >= nextHelper) { spawnHelper(); nextHelper = clock + rnd(9000, 13000); }
+        if (helper && clock - helper.t0 > 6000) { helper.el.remove(); helper = null; }
+        [...actors].forEach((a) => a.update(clock));
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+
+    /* ── Nights, bedtime and morning ──────────────────────────── */
+    function clearRoom() {
+      actors.forEach((a) => { a.ring?.remove(); a.box.remove(); });
+      actors = [];
+      helper?.el.remove(); helper = null;
+      decoy?.end();
+      actorsEl.textContent = ''; uiEl.textContent = ''; frontEl.textContent = '';
+      slow = 1; stage.classList.remove('is-story');
+    }
+
+    function startNight(n) {
+      initSound();
+      timers.forEach(clearTimeout); timers = [];
+      night = n; caught = 0; missed = 0; waffleFor = 0;
+      clearRoom();
+      messEl.textContent = '';
+      stage.classList.remove('is-morning', 'is-tidying');
+      fitRoom();
+      updateHUD();
+      const nt = NIGHTS[n];
+      $('mm-intro-tag').textContent = `Night ${n + 1}`;
+      $('mm-intro-title').textContent = nt.title;
+      $('mm-intro-tip').textContent = nt.tip;
+      state = 'intro';
+      show('intro');
+      let count = 3;
+      const cd = $('mm-count');
+      cd.textContent = count; SFX.count();
+      const tick = () => {
+        count -= 1;
+        if (count > 0) { cd.textContent = count; SFX.count(); later(tick, 800); }
+        else {
+          cd.textContent = 'Go!'; SFX.go();
+          later(() => { show(null); state = 'playing'; nextArrival = clock + 500; nextHelper = clock + 4000; }, 500);
+        }
+      };
+      later(tick, 800);
+    }
+
+    // a character standing in the room for a bedtime scene (lit, shadowed, on a real surface)
+    function stand(name, x, floor, w, opts = {}) {
+      const box = document.createElement('div'); box.className = 'mm-scene';
+      Object.assign(box.style, { left: `${x}%`, top: `${floor}%`, width: `${w}%`, animationDelay: opts.delay || '0s' });
+      const who = makeWho(name, '', { tag: 'span' });
+      if (opts.alt) { const img = who.querySelector('img'); img.alt = opts.alt; }
+      light(who, x, floor - hOf(name, w) / 2, { floor: opts.floor !== false });
+      const sh = document.createElement('span'); sh.className = 'mm-shadow';
+      box.append(who, sh);
+      actorsEl.appendChild(box);
+      return box;
+    }
+
+    function bedtime() {
+      if (state !== 'playing') return;
+      state = 'bedtime';
+      clearRoom();
+      // a big yawn on the floor…
+      stand('bedheads-yawn', 50, 92, view.narrow ? 30 : 24, { alt: 'Zap and Zippy doing a big sleepy yawn' });
+      SFX.yawn();
+      // …then fast asleep on the bed, with Nighty Light's lantern glowing beside them
+      later(() => {
+        actorsEl.textContent = '';
+        stand('bedheads-asleep', 48, 71.5, 21, { floor: false, alt: 'Zap and Zippy fast asleep on a pillow on the bed' });
+        const nx = view.narrow ? view.l + view.w - 9 : 29;
+        stand('nighty-lantern', nx, 86, 9, { delay: '0.3s', alt: 'Nighty Light holding a glowing star lantern' });
+        const glow = document.createElement('span'); glow.className = 'mm-lantern';
+        glow.style.cssText = `left:${nx + 3.4}%;top:${86 - hOf('nighty-lantern', 9) * 0.7}%`;
+        uiEl.appendChild(glow);
+        const z = document.createElement('span'); z.className = 'mm-zzz'; z.textContent = 'Zzz';
+        ui(56, 58, z);
+        SFX.lullaby();
+      }, 1700);
+      if (night < NIGHTS.length - 1) {
+        later(() => {
+          stage.classList.add('is-tidying');
+          $('mm-done-title').textContent = `Night ${night + 1}: fast asleep! 💤`;
+          $('mm-done-msg').textContent = missed === 0 ? 'Not a single prank! Nighty Light is so proud.' : 'Shhh… the Bed Heads are finally asleep. Nighty Light will tidy up the mess.';
+          $('mm-done-stats').textContent = `Pranks stopped: ${caught} · Mess made: ${missed}`;
+          sparkle($('mm-done').querySelector('.celebrate'), 20, true);
+          show('done');
+          $('mm-btn-next').focus({ preventScroll: true });
+        }, 3800);
+      } else {
+        // the final night: the sun comes up through the window… and look at that hair!
+        later(() => {
+          stage.classList.add('is-morning', 'is-tidying');
+          actorsEl.textContent = ''; uiEl.textContent = '';
+          stand('bedheads-morning', 50, 92, view.narrow ? 34 : 28, { alt: 'Zap and Zippy waking up with enormous, wild, frizzy bed-head hair' });
+          const wow = document.createElement('span'); wow.className = 'mm-wow'; wow.textContent = 'BED HEADS!';
+          uiEl.appendChild(wow);
+          SFX.morning();
+        }, 3800);
+        later(() => {
+          $('mm-win-stats').textContent = `Pranks stopped: ${totalCaught} · Mess made: ${totalMissed}`;
+          sparkle($('mm-win').querySelector('.celebrate'), 40, false);
+          show('win');
+          $('mm-btn-replay').focus({ preventScroll: true });
+        }, 6600);
+      }
+    }
+
+    function sparkle(box, count, edgesOnly) {
+      const colors = ['#ffd24d', '#ff8cc6', '#b28cff', '#6cc4ff'];
+      box.textContent = '';
+      for (let i = 0; i < count; i++) {
+        let x = rnd(0, 100), y = rnd(0, 100);
+        if (edgesOnly) {
+          if (Math.random() < 0.5) y = Math.random() < 0.5 ? rnd(0, 12) : rnd(88, 100);
+          else x = Math.random() < 0.5 ? rnd(0, 10) : rnd(90, 100);
+        }
+        const s = document.createElement('i'); s.className = 'spark';
+        s.style.cssText = `--x:${x.toFixed(1)}%;--y:${y.toFixed(1)}%;--s:${rnd(16, edgesOnly ? 30 : 38).toFixed(0)}px;--c:${colors[i % colors.length]};--d:${rnd(1.2, 2.2).toFixed(2)}s;--del:-${rnd(0, 2).toFixed(2)}s`;
+        box.appendChild(s);
+      }
+    }
+
+    $('mm-btn-start').addEventListener('click', () => { totalCaught = 0; totalMissed = 0; startNight(0); });
+    $('mm-btn-next').addEventListener('click', () => startNight(night + 1));
+    $('mm-btn-replay').addEventListener('click', () => { totalCaught = 0; totalMissed = 0; startNight(0); });
+
+    ['zap-shhh', 'zap-caught', 'zippy-zoom', 'zippy-caught', 'bedheads-yawn', 'bedheads-asleep', 'bedheads-morning']
+      .forEach((n) => { const i = new Image(); i.src = `${ART}${n}.webp`; });
+    fitRoom();
+    roomEl.querySelector('.mm-bg').addEventListener('load', fitRoom);
+    updateHUD();
+    show('start');
+  })();
+  </script>
+</body>
+</html>
