@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="js/gate.js"></script>
+  <title>Which Snuggaroo are you? — SNUGGAROOS</title>
+  <meta name="description" content="Six silly picture questions to find out which Snuggaroo you are, with a card to keep and a bedtime tip to try tonight.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/quiz.css">
+</head>
+<body class="night">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="logo" href="index.html" aria-label="Snuggaroos home">
+        <span class="logo-mark" aria-hidden="true">🌙</span>
+        SNUGGAROOS
+      </a>
+      <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav">☰</button>
+      <nav class="nav" id="nav" aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="pillow-patch.html">Pillow Patch</a>
+        <a href="characters.html">Characters</a>
+        <a href="games.html">Games</a>
+        <a href="about.html">About</a>
+        <a href="stay-connected.html" class="nav-cta">Stay Connected</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="qz" id="qz" aria-live="polite">
+      <div class="qz-start" id="qz-start">
+        <h1>Which Snuggaroo are you?</h1>
+        <div class="qz-crew" aria-hidden="true">
+          <img src="images/characters/web/zippy.webp" alt=""><img src="images/characters/web/boo.webp" alt=""><img src="images/characters/web/nighty-light.webp" alt=""><img src="images/characters/web/snack-attack.webp" alt=""><img src="images/characters/web/zap.webp" alt="">
+        </div>
+        <button class="btn btn-gold qz-big" id="qz-go" type="button">Let’s find out</button>
+      </div>
+      <div class="qz-ask" id="qz-ask" hidden>
+        <div class="qz-dots" id="qz-dots" role="img"></div>
+        <h2 id="qz-q" tabindex="-1"></h2>
+        <div class="qz-picks" id="qz-picks"></div>
+      </div>
+      <div class="qz-end" id="qz-end" hidden>
+        <canvas id="qz-card" width="1080" height="1350" role="img"></canvas>
+        <div class="qz-say">
+          <h2 id="qz-name" tabindex="-1"></h2>
+          <p class="qz-why" id="qz-why"></p>
+          <p class="qz-tip"><b>Try this tonight</b><span id="qz-tip"></span></p>
+          <div class="qz-btns">
+            <button class="btn btn-gold" id="qz-save" type="button">Save my card</button>
+            <a class="btn btn-ghost" id="qz-story">Read the story</a>
+            <button class="btn btn-ghost" id="qz-again" type="button">Play again</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/main.js"></script>
+  <script src="js/quiz.js"></script>
+</body>
+</html>

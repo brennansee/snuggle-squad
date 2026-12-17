@@ -1,0 +1,58 @@
+/* Printables (printables.html). A sheet is 190 x 257 mm, which fits both A4 and US Letter.
+   Everything on a sheet is sized in cqw (1% of its width), so the small preview and the printed page match. */
+.pr { padding: clamp(1.5rem, 4vw, 3rem) 0 4rem; }
+.pr-head { text-align: center; margin-bottom: 2rem; }
+.pr-head h1 { margin: 0 0 0.6rem; color: #ffdc5e; font-weight: 900; font-size: clamp(2.2rem, 6vw, 4rem); line-height: 1.1; }
+.night .pr-head p { margin: 0 auto; font-size: 1.25rem; font-weight: 700; color: #f7e7f5; }
+.pr-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 44vw), 1fr)); gap: clamp(0.9rem, 2vw, 1.6rem); }
+.pr-item { width: 100%; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 0.8rem; align-items: center; padding: 0.8rem 0.8rem 1.1rem; border: 0; border-radius: 26px; cursor: pointer; font-family: var(--font-display); color: #ffdc5e; background: rgba(255, 255, 255, 0.09); box-shadow: 0 0 0 1px rgba(255, 225, 160, 0.2); transition: transform 0.2s, background 0.2s; }
+.pr-item:hover { transform: translateY(-5px); background: rgba(255, 255, 255, 0.15); }
+.pr-item:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
+.pr-item > b { font-size: clamp(1rem, 2.2vw, 1.25rem); font-weight: 900; line-height: 1.15; flex: 1; }
+.pr-item .btn { font-size: 1.05rem; padding: 0.55rem 1.6rem; }
+.pr-paper { width: 100%; border-radius: 12px; overflow: hidden; background: #fff; box-shadow: 0 8px 20px rgba(20, 0, 25, 0.35); }
+
+.sheet { container-type: inline-size; position: relative; width: 100%; aspect-ratio: 190 / 257; overflow: hidden; background: #fff; color: #3a1540; font-family: var(--font-display); text-align: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.sheet > div { position: absolute; inset: 0; }
+.sh-colour { display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 1cqw 0; }
+.sh-colour img { width: 94cqw; aspect-ratio: 3 / 4; }
+.sh-line { display: flex; width: 94cqw; justify-content: space-between; align-items: flex-end; font-size: 3cqw; font-weight: 800; }
+.sh-line i { flex: 0.75; margin-left: 2cqw; border-bottom: 0.35cqw dotted #3a1540; }
+.sh-line span:last-child { margin-left: auto; }
+
+/* getting ready for bed chart */
+.sh-chart { padding: 3cqw; box-sizing: border-box; display: flex; flex-direction: column; background: linear-gradient(#e9dcff, #ffe6f1); border-radius: 4cqw; }
+.sh-chart h3 { margin: 0; font-size: 8cqw; font-weight: 900; line-height: 1.1; color: #5b2a86; }
+.sh-chart .sh-line { width: 60cqw; margin: 1.5cqw auto 2.5cqw; font-size: 4cqw; }
+.sh-chart .sh-line i { flex: 1; }
+.sh-chart table { flex: 1; width: 100%; border-spacing: 1cqw; table-layout: fixed; }
+.sh-chart th { font-size: 3.1cqw; font-weight: 900; color: #5b2a86; padding: 0; }
+.sh-chart th:first-child { width: 31cqw; }
+.sh-chart tbody th { background: #fff; border-radius: 3cqw; text-align: left; }
+.sh-chart tbody th span { display: flex; align-items: center; gap: 1.4cqw; padding: 0 1.4cqw; font-size: 3.5cqw; line-height: 1.1; color: #3a1540; }
+.sh-chart tbody img { width: 9.5cqw; height: 11.6cqw; object-fit: contain; flex: none; }
+.sh-chart td { background: rgba(255, 255, 255, 0.75); border-radius: 2cqw; padding: 0; }
+.sh-chart td svg { width: 7cqw; display: block; margin: auto; fill: #fff; stroke: #b48ad6; stroke-width: 1.5; stroke-linejoin: round; }
+.sh-chart p { margin: 1cqw 0 0; font-size: 3.6cqw; font-weight: 800; color: #5b2a86; }
+
+/* door hangers: cut round the edge, then the circle */
+.sh-signs { display: flex; justify-content: space-between; padding: 1cqw; box-sizing: border-box; }
+.sh-sign { position: relative; width: 47.5cqw; height: 100%; box-sizing: border-box; border-radius: 6cqw; overflow: hidden; color: #fff; background: var(--bg); border: 0.4cqw dashed #a08ab0; }
+.sh-hole { position: absolute; left: 50%; top: 5cqw; width: 29cqw; height: 29cqw; translate: -50% 0; border-radius: 50%; background: #fff; border: 0.4cqw dashed #a08ab0; box-sizing: border-box; color: #9b86aa; font-size: 3cqw; font-weight: 800; display: grid; place-items: center; }
+.sh-slit { position: absolute; left: 0; top: 19cqw; width: 9.4cqw; border-top: 0.4cqw dashed #fff; }
+.sh-sign h3 { position: absolute; left: 2cqw; right: 2cqw; top: 38cqw; margin: 0; font-size: var(--fs, 9cqw); font-weight: 900; line-height: 1.08; color: #fff; text-wrap: balance; }
+.sh-sign .sh-art { position: absolute; left: 2cqw; right: 2cqw; bottom: 4cqw; height: 58cqw; display: flex; justify-content: center; align-items: flex-end; }
+.sh-sign .sh-art img { max-width: 100%; max-height: 100%; min-width: 0; object-fit: contain; object-position: bottom; }
+.sh-sign .sh-art img + img { margin-left: -3cqw; }
+.sh-sign .sh-art img:not(:only-child) { width: 54%; }
+
+.pr-out { display: none; }
+@page { margin: 10mm; }
+@media print {
+  html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; height: auto !important; }
+  html::before, html::after, body::before, body::after { display: none !important; }
+  body > *:not(.pr-out) { display: none !important; }
+  .pr-out { display: block; }
+  .pr-out .sheet { width: 190mm; height: 256mm; aspect-ratio: auto; margin: 0 auto; break-inside: avoid; break-after: avoid; }
+}
+.night .sheet *, .sheet * { text-shadow: none; filter: none; }

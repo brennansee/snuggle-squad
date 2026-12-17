@@ -1,0 +1,51 @@
+/* Which Snuggaroo are you? (quiz.html) */
+.qz { min-height: calc(100vh - 5.2rem); min-height: calc(100svh - 5.2rem); box-sizing: border-box; display: grid; align-items: center; padding: 1rem clamp(0.8rem, 3vw, 2rem) 1.6rem; overflow: hidden; }
+.qz > [hidden] { display: none; }
+.qz h1, .qz h2 { margin: 0; text-align: center; color: #ffdc5e; font-weight: 900; line-height: 1.1; text-wrap: balance; text-shadow: 0 2px 0 #4a1340; outline: none; }
+.qz h1 { font-size: clamp(2.2rem, 6.4vw, 4.8rem); }
+.qz-start { display: flex; flex-direction: column; align-items: center; gap: clamp(1rem, 4svh, 2.4rem); }
+.qz-crew { display: flex; justify-content: center; align-items: flex-end; width: min(58rem, 100%); }
+.qz-crew img { width: 23%; max-height: 46svh; object-fit: contain; object-position: bottom; margin-inline: -1.5%; animation: qz-bob 2.6s ease-in-out infinite; filter: drop-shadow(0 12px 14px rgba(30, 0, 30, 0.4)); }
+.qz-crew img:nth-child(2n) { animation-delay: -1.3s; } .qz-crew img:nth-child(3) { width: 26%; animation-delay: -0.6s; }
+@keyframes qz-bob { 50% { transform: translateY(-5%) rotate(1.5deg); } }
+.qz-big { font-size: 1.35rem; padding: 1rem 2.4rem; }
+
+.qz-ask { width: min(84rem, 100%); margin-inline: auto; display: grid; gap: clamp(0.8rem, 3.4svh, 2rem); }
+.qz-ask h2 { font-size: clamp(1.6rem, 4vw, 2.9rem); }
+.qz-dots { display: flex; justify-content: center; gap: 0.6rem; }
+.qz-dots i { width: 1.5rem; height: 1.5rem; background: rgba(255, 255, 255, 0.22); clip-path: polygon(50% 0, 63% 34%, 98% 36%, 70% 58%, 80% 93%, 50% 73%, 20% 93%, 30% 58%, 2% 36%, 37% 34%); transition: background 0.4s, scale 0.4s; }
+.qz-dots i.is-on { background: #ffd84d; scale: 1.15; }
+.qz-picks { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(0.7rem, 1.6vw, 1.2rem); }
+.qz-picks button { position: relative; padding: 0; border: 0; cursor: pointer; overflow: hidden; border-radius: 28px; background: #4b1c52; box-shadow: 0 0 0 2px rgba(255, 225, 160, 0.28), 0 12px 26px rgba(25, 0, 30, 0.4); animation: qz-pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both; animation-delay: var(--d); transition: scale 0.2s, opacity 0.35s, box-shadow 0.2s; -webkit-tap-highlight-color: transparent; }
+.qz-picks img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.qz-picks button:hover { scale: 1.02; }
+.qz-picks button:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
+.qz-picks.is-done button { opacity: 0.25; pointer-events: none; }
+.qz-picks.is-done .is-me { opacity: 1; scale: 1.04; box-shadow: 0 0 0 6px #ffd84d, 0 0 50px rgba(255, 216, 77, 0.55); }
+@keyframes qz-pop { from { opacity: 0; transform: translateY(26px) scale(0.85); } }
+
+.qz-end { width: min(62rem, 100%); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(1.4rem, 4vw, 3.4rem); align-items: center; }
+.qz-end canvas { width: 100%; max-width: calc((100svh - 8rem) * 0.8); margin-inline: auto; border-radius: 28px; box-shadow: 0 24px 60px rgba(20, 0, 25, 0.55); rotate: -2deg; animation: qz-card 0.9s cubic-bezier(0.25, 1.35, 0.5, 1); }
+@keyframes qz-card { from { opacity: 0; transform: translateY(60px) rotate(-14deg) scale(0.6); } }
+.qz-end h2 { text-align: left; font-size: clamp(2rem, 5vw, 3.5rem); }
+.night .qz-why { margin: 0.7rem 0 1.2rem; font-weight: 700; font-size: 1.25rem; color: #f7e7f5; }
+.night .qz-tip { margin: 0 0 1.5rem; padding: 1.1rem 1.3rem; border-radius: 22px; background: rgba(255, 255, 255, 0.1); font-size: 1.2rem; font-weight: 700; line-height: 1.45; color: #fff3df; }
+.qz-tip b { display: block; color: #ffdc5e; font-weight: 900; }
+.qz-btns { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+
+@media (max-width: 720px) {
+  .qz-end { grid-template-columns: 1fr; gap: 1.3rem; }
+  .qz-end canvas { max-width: min(19rem, 78vw); }
+  .qz-end h2 { text-align: center; } .night .qz-why { text-align: center; }
+  .qz-btns .btn { flex: 1 1 100%; box-sizing: border-box; text-align: center; }
+}
+@media (max-aspect-ratio: 4/5) { .qz-ask { width: min(100%, 44rem); } .qz-picks { grid-template-columns: 1fr 1fr; } .qz-picks img { aspect-ratio: 1 / 1.08; } }
+@media (max-height: 480px) {
+  body:has(.qz) .site-header { display: none; }
+  .qz { min-height: 100svh; padding-block: 0.6rem; }
+  .qz-ask { width: 100%; gap: 0.6rem; } .qz-ask h2 { font-size: 1.4rem; } .qz-dots i { width: 1rem; height: 1rem; }
+  .qz h1 { font-size: 2rem; } .qz-start { gap: 0.7rem; } .qz-crew { width: 27rem; } .qz-big { font-size: 1.1rem; padding: 0.6rem 1.8rem; }
+  .qz-end canvas { max-width: 15rem; } .night .qz-tip, .night .qz-why { font-size: 1.02rem; margin-bottom: 0.7rem; } .night .qz-tip { padding: 0.7rem 1rem; }
+  .qz-btns .btn { flex: none; padding: 0.5rem 1rem; font-size: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) { .qz-crew img, .qz-picks button, .qz-end canvas { animation: none; } }
