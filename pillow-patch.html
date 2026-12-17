@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="js/gate.js"></script>
+  <title>The Pillow Patch — SNUGGAROOS</title>
+  <meta name="description" content="Explore the Pillow Patch at night. Tap every home to light its window and see who lives there.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/map.css">
+</head>
+<body class="night">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="logo" href="index.html" aria-label="Snuggaroos home">
+        <span class="logo-mark" aria-hidden="true">🌙</span>
+        SNUGGAROOS
+      </a>
+      <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav">☰</button>
+      <nav class="nav" id="nav" aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="pillow-patch.html" aria-current="page">Pillow Patch</a>
+        <a href="characters.html">Characters</a>
+        <a href="games.html">Games</a>
+        <a href="about.html">About</a>
+        <a href="stay-connected.html" class="nav-cta">Stay Connected</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="pp" id="pp" aria-label="Map of the Pillow Patch">
+      <div class="pp-fill" id="pp-fill" aria-hidden="true"></div>
+      <div class="pp-map" id="pp-map">
+        <h1 class="pp-title">The Pillow Patch</h1>
+        <p class="pp-count" id="pp-count" aria-live="polite"></p>
+      </div>
+      <div class="pp-night" id="pp-night" hidden>
+        <p class="pp-goodnight">Goodnight, Pillow Patch</p>
+        <button class="btn btn-ghost" id="pp-again" type="button">Wake everyone up</button>
+      </div>
+    </section>
+
+    <dialog class="pp-card" id="pp-card" aria-labelledby="pp-name">
+      <div class="pp-who" id="pp-who"></div>
+      <div class="pp-words">
+        <h2 id="pp-name"></h2>
+        <p id="pp-say"></p>
+        <div class="pp-links" id="pp-links"></div>
+      </div>
+      <button class="pp-x" id="pp-x" type="button" aria-label="Back to the map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </dialog>
+
+    <dialog class="pp-breathe" id="pp-breathe" aria-labelledby="pp-breath-word">
+      <svg class="pp-star" id="pp-star" viewBox="0 0 200 200" aria-hidden="true">
+        <defs><radialGradient id="ppg"><stop offset="0" stop-color="#fffbe0"/><stop offset="1" stop-color="#ffd24a"/></radialGradient></defs>
+        <path d="M100 22l22 50 54 6-40 37 11 54-47-27-47 27 11-54-40-37 54-6z" fill="url(#ppg)" stroke="#ffd24a" stroke-width="14" stroke-linejoin="round"/>
+        <g fill="none" stroke="#8a4a1c" stroke-width="4.5" stroke-linecap="round"><path d="M74 102q8 7 16 0M110 102q8 7 16 0M92 121q8 7 16 0"/></g>
+        <circle cx="70" cy="117" r="7" fill="#ff9f7a" opacity=".6"/><circle cx="130" cy="117" r="7" fill="#ff9f7a" opacity=".6"/>
+      </svg>
+      <p id="pp-breath-word" aria-live="polite"></p>
+      <button class="btn btn-ghost" id="pp-breath-x" type="button">Back to the map</button>
+    </dialog>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <a class="logo" href="index.html">SNUGGAROOS</a>
+      <p class="footer-tagline">Sweet dreams start here ✨</p>
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="index.html">Home</a><a href="pillow-patch.html">Pillow Patch</a><a href="characters.html">Characters</a><a href="games.html">Games</a><a href="about.html">About</a><a href="stay-connected.html">Stay Connected</a>
+      </nav>
+      <p class="small" style="color:#cbbdf0">© <span data-year>2026</span> Snuggaroos. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script src="js/map.js"></script>
+</body>
+</html>
