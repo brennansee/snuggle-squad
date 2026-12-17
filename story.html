@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="js/gate.js"></script>
+  <title>Character Story — SNUGGAROOS</title>
+  <meta name="description" content="Read the bedtime backstories of the Snuggaroos and the Bed Heads, from the cosy Pillow Patch.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="night">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="logo" href="index.html" aria-label="Snuggaroos home">
+        <span class="logo-mark" aria-hidden="true">🌙</span>
+        SNUGGAROOS
+      </a>
+      <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav">☰</button>
+      <nav class="nav" id="nav" aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="characters.html" aria-current="page">Characters</a>
+        <a href="games.html">Games</a>
+        <a href="about.html">About</a>
+        <a href="stay-connected.html" class="nav-cta">Stay Connected</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- the words and pictures are filled in by js/stories.js, from story.html?who=<character> -->
+    <section class="page-head story-head">
+      <div class="wrap">
+        <a class="story-back" href="characters.html">← All characters</a>
+        <div class="story-hero">
+          <div class="story-art" id="st-art"><img id="st-img" alt=""></div>
+          <div class="story-intro">
+            <p class="story-kind" id="st-kind"></p>
+            <h1 class="title-big" id="st-name">Once upon a time…</h1>
+            <p class="lede" id="st-tag"></p>
+            <p class="story-quote" id="st-quote"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section story-section" aria-labelledby="st-title">
+      <div class="wrap">
+        <div class="bedheads-story story-text" id="st-story"><h2 id="st-title"></h2></div>
+        <ul class="story-facts" id="st-facts"></ul>
+        <div class="btn-row story-actions">
+          <a class="btn btn-gold" id="st-play" href="games.html">Play a game</a>
+          <a class="btn btn-ghost" id="st-next" href="characters.html">Next story ➜</a>
+        </div>
+        <h2 class="center story-more">Read another story</h2>
+        <ul class="story-friends" id="st-friends"></ul>
+        <noscript><p class="center">Please turn on JavaScript to read the stories.</p></noscript>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <a class="logo" href="index.html">SNUGGAROOS</a>
+      <p class="footer-tagline">Sweet dreams start here ✨</p>
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="index.html">Home</a><a href="characters.html">Characters</a><a href="games.html">Games</a><a href="about.html">About</a><a href="stay-connected.html">Stay Connected</a>
+      </nav>
+      <p class="small" style="color:#cbbdf0">© <span data-year>2026</span> Snuggaroos. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="js/stories.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

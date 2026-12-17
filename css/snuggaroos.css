@@ -62,7 +62,9 @@
   animation: sg-buddy-bob var(--t) ease-in-out var(--d) infinite;
   transition: translate 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
-.sg-lineup li:hover img { translate: 0 -14px; }
+.sg-lineup a { display: block; border-radius: 24px; }
+.sg-lineup a:focus-visible, .sg-bedhead-link:focus-visible { outline: 4px solid #fff; outline-offset: 2px; }
+.sg-lineup li:hover img, .sg-lineup a:focus-visible img { translate: 0 -14px; }
 @keyframes sg-buddy-bob { 0%, 100% { transform: translateY(0) rotate(-1.2deg); } 50% { transform: translateY(-7px) rotate(1.2deg); } }
 .sg-ground {
   position: relative; z-index: 1; width: min(1100px, 130%); height: clamp(70px, 12vw, 150px);
@@ -248,6 +250,7 @@
 .sg-bedheads-copy { align-self: center; text-align: center; }
 .sg-bedheads-copy .sg-section-lede { margin-top: 0.9rem; }
 .sg-bedheads-copy .sg-section-lede b { color: var(--gold-soft); }
+.sg-bedhead-link { display: block; border-radius: 24px; }
 .sg-bedhead {
   width: 100%; max-height: 380px; object-fit: contain; object-position: 50% 100%;
   filter: drop-shadow(0 14px 18px rgba(30, 0, 25, 0.45));
