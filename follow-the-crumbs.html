@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="js/gate.js"></script>
+  <title>Follow the Crumbs — SNUGGAROOS</title>
+  <meta name="description" content="Zippy has sneaked off with a waffle! Move the lantern around the dark, follow the trail of crumbs and find where Zippy is hiding.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/bedheads-games.css">
+  <style>
+  /* depth: room, Zippy or a surprise, the hiding places laid back on top, the dark, the crumbs, words */
+  #actors { z-index: 1; }
+  /* tall rooms have a front row too: whoever hides there is in front of the whole back row */
+  #actors-front { z-index: 2; }
+  .fc-occ { z-index: 2; pointer-events: none; max-width: none; transform-origin: 50% 100%; }
+  .fc-occ.is-front { z-index: 3; }
+  .fc-occ.is-wiggle { animation: fc-wiggle 0.14s ease-in-out 8 alternate; }
+  @keyframes fc-wiggle { from { rotate: -1.6deg; } to { rotate: 1.6deg; } }
+  .fc-clip { position: absolute; overflow: hidden; }
+  .fc-clip > *, .fc-side { transition: transform 0.45s cubic-bezier(0.3, 1.35, 0.5, 1); }
+  .fc-side { position: absolute; transform-origin: 50% 85%; }
+  #scene { z-index: 3; }
+  /* the dark, with a hole where the lantern shines */
+  #dark {
+    inset: 0; z-index: 4; pointer-events: none; transition: opacity 0.6s;
+    background: radial-gradient(circle var(--r, 120px) at var(--lx, 50%) var(--ly, 80%), transparent 45%, rgba(20, 6, 44, 0.5) 80%, rgba(20, 6, 44, 0.86) 125%);
+  }
+  #glow {
+    inset: 0; z-index: 4; pointer-events: none; mix-blend-mode: soft-light; transition: opacity 0.6s;
+    background: radial-gradient(circle var(--r, 120px) at var(--lx, 50%) var(--ly, 80%), rgba(255, 220, 120, 0.75), rgba(255, 190, 90, 0.35) 55%, transparent);
+  }
+  .fc .bh-fill { filter: blur(26px) brightness(0.28) saturate(1.1); transition: filter 0.6s; }
+  .fc.is-bright .bh-fill { filter: blur(26px) brightness(0.8) saturate(1.1); }
+  .fc.is-bright #dark { opacity: 0.12; }
+  .fc.is-bright #glow { opacity: 0; }
+  #crumbs { z-index: 5; }
+  .fc-crumb { position: absolute; translate: -50% -60%; opacity: 0; scale: 0.4; transition: opacity 0.35s, scale 0.35s cubic-bezier(0.3, 1.8, 0.5, 1); }
+  .fc-crumb img { display: block; width: 100%; height: auto; rotate: var(--a); filter: drop-shadow(0 3px 2px rgba(50, 10, 0, 0.6)); }
+  .fc-crumb::before { content: ""; position: absolute; inset: -45%; border-radius: 50%; background: radial-gradient(circle closest-side, rgba(255, 220, 120, 0.6), transparent); }
+  .fc-crumb.is-lit { opacity: 1; scale: 1; }
+  .fc-crumb.is-mouse::before { background: radial-gradient(circle closest-side, rgba(170, 190, 255, 0.5), transparent); }
+  /* the hiding places you can tap */
+  #spots { z-index: 6; }
+  .fc-spot { position: absolute; padding: 0; border: 0; background: none; border-radius: 24px; pointer-events: auto; cursor: pointer; }
+  .fc-spot:focus-visible { outline: 4px solid #ffd700; outline-offset: 2px; }
+  .fc-spot b { display: none; }
+  #ui { z-index: 7; }
+  #lantern { z-index: 7; pointer-events: none; width: var(--lw); translate: -50% -50%; }
+  #lantern svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 0 10px rgba(255, 215, 110, 0.95)); animation: fc-swing 1.6s ease-in-out infinite alternate; transform-origin: 50% 0; }
+  .fc.is-bright #lantern, .fc:not(.is-playing) #lantern { opacity: 0; }
+  @keyframes fc-swing { from { rotate: -9deg; } to { rotate: 9deg; } }
+  .fc-legend { display: flex; justify-content: center; gap: clamp(0.5rem, 3vw, 1.3rem); margin: 0 0 0.9rem; padding: 0; list-style: none; font-weight: 800; font-size: 0.95rem; line-height: 1.2; }
+  .fc-legend li { display: grid; justify-items: center; gap: 0.3rem; color: var(--cream); flex: 1; }
+  .fc-legend img, .fc-legend svg { height: 44px; width: auto; }
+  @media (max-height: 480px) { .fc-legend { margin-bottom: 0.3rem; } .fc-legend img, .fc-legend svg { height: 30px; } }
+  @media (prefers-reduced-motion: reduce) { #lantern svg { animation: none; } }
+  </style>
+</head>
+<body class="home game-page night">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="logo" href="index.html" aria-label="Snuggaroos home">
+        <span class="logo-mark" aria-hidden="true">🌙</span>
+        SNUGGAROOS
+      </a>
+      <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav">☰</button>
+      <nav class="nav" id="nav" aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="characters.html">Characters</a>
+        <a href="games.html" aria-current="page">Games</a>
+        <a href="about.html">About</a>
+        <a href="stay-connected.html" class="nav-cta">Stay Connected</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="bh fc" id="stage" aria-label="Follow the Crumbs game">
+      <img class="bh-fill" id="fill" src="images/crumbs/kitchen.webp" alt="" aria-hidden="true">
+      <div class="bh-room" id="room">
+        <img class="bh-bg" id="bg" src="images/crumbs/kitchen.webp" alt="A cosy plush kitchen at night">
+        <div class="bh-layer" id="actors"></div>
+        <div class="bh-layer" id="actors-front"></div>
+        <div class="bh-layer" id="scene"></div>
+        <div id="dark" aria-hidden="true"></div>
+        <div id="glow" aria-hidden="true"></div>
+        <div class="bh-layer" id="crumbs" aria-hidden="true"></div>
+        <div class="bh-layer" id="spots"></div>
+        <div id="lantern" aria-hidden="true"><svg viewBox="0 0 60 74" aria-hidden="true"><path d="M22 14a8 8 0 0 1 16 0" fill="none" stroke="#c98a2b" stroke-width="4" stroke-linecap="round"/><path d="M30 14l7.4 15.6 17 2.2-12.5 11.8 3.2 17L30 52.3l-15.1 8.3 3.2-17L5.6 31.8l17-2.2z" fill="#ffd95e" stroke="#f2a93b" stroke-width="4" stroke-linejoin="round"/><path d="M30 24l4.4 9.3 10 1.3-7.4 7L39 51.7 30 46.7z" fill="#fff6cf"/></svg></div>
+        <div class="bh-layer" id="ui" aria-live="polite"></div>
+      </div>
+      <div class="bh-shade" aria-hidden="true"></div>
+      <div class="game-hud">
+        <a class="hud-pill hud-back" href="games.html" aria-label="Back to Games">←<span class="hide-sm"> Back to Games</span></a>
+        <div class="hud-stats">
+          <span class="hud-pill hud-level" id="level"><span class="hud-word">Night </span>1 of 5</span>
+          <span class="hud-pill hud-score" id="score" style="--p:0%">🧇 0 / 2</span>
+          <span class="hud-pill bh-hearts" role="img" aria-label="3 of 3 hearts left">❤️❤️❤️</span>
+          <button class="hud-pill hud-sound" type="button" aria-pressed="false" aria-label="Sound on. Tap to mute">🔊</button>
+        </div>
+      </div>
+      <div class="game-overlay" id="start">
+        <div class="game-card">
+          <img class="bh-cardart" src="images/mischief/nighty-lantern.webp" alt="Nighty Light holding a glowing star lantern">
+          <h1>Follow the Crumbs</h1>
+          <p><b>Zippy</b> has sneaked off with a waffle! Help <b>Nighty Light</b> find the hiding place.</p>
+          <ul class="fc-legend">
+            <li><svg viewBox="0 0 60 74" aria-hidden="true"><path d="M22 14a8 8 0 0 1 16 0" fill="none" stroke="#c98a2b" stroke-width="4" stroke-linecap="round"/><path d="M30 14l7.4 15.6 17 2.2-12.5 11.8 3.2 17L30 52.3l-15.1 8.3 3.2-17L5.6 31.8l17-2.2z" fill="#ffd95e" stroke="#f2a93b" stroke-width="4" stroke-linejoin="round"/><path d="M30 24l4.4 9.3 10 1.3-7.4 7L39 51.7 30 46.7z" fill="#fff6cf"/></svg>Move the lantern</li>
+            <li><img src="images/crumbs/crumb1.webp" alt="">Follow the crumbs</li>
+            <li><img src="images/crumbs/zippy-hiding.webp" alt="">Tap where Zippy is hiding</li>
+          </ul>
+          <button class="btn btn-gold" id="btn-start" type="button">Let’s look! 🔦</button>
+        </div>
+      </div>
+      <div class="game-overlay" id="intro" hidden>
+        <div class="game-card">
+          <span class="level-kicker" id="intro-tag"></span>
+          <h2 id="intro-title"></h2>
+          <p id="intro-tip"></p>
+          <span class="countdown" id="count" aria-live="polite">3</span>
+        </div>
+      </div>
+      <div class="game-overlay" id="again" hidden>
+        <div class="game-card" role="status" aria-live="polite">
+          <img class="bh-cardart" src="images/crumbs/zippy-hiding.webp" alt="Zippy with both paws over a giggling mouth">
+          <h2>Still hiding!</h2>
+          <p class="end-msg">Hee hee! Zippy was too sneaky that time. Shall we look again?</p>
+          <button class="btn btn-gold" id="btn-again" type="button">Try again 💛</button>
+        </div>
+      </div>
+      <div class="game-overlay" id="done" hidden>
+        <div class="game-card" role="status" aria-live="polite">
+          <div class="celebrate" aria-hidden="true"></div>
+          <img class="bh-cardart" src="images/crumbs/zippy-found.webp" alt="Zippy jumping for joy with a waffle">
+          <h2 id="done-title"></h2>
+          <p class="end-msg" id="done-msg"></p>
+          <p class="small bh-stats" id="done-stats"></p>
+          <button class="btn btn-gold" id="btn-next" type="button">Next night ➜</button>
+        </div>
+      </div>
+      <div class="game-overlay game-overlay--win" id="win" hidden>
+        <div class="celebrate celebrate--big" aria-hidden="true"></div>
+        <div class="game-card" role="status" aria-live="polite">
+          <img class="bh-cardart" src="images/crumbs/waffle-feast.webp" alt="Nighty Light and Zippy sharing a tall stack of waffles">
+          <h2>Midnight feast! 🧇</h2>
+          <p class="end-msg">You found every hiding place! Zippy says sorry… with waffles for everyone.</p>
+          <p class="small bh-stats" id="win-stats"></p>
+          <button class="btn btn-gold" id="btn-replay" type="button">Play again 🌙</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/main.js"></script>
+  <script src="js/bedheads-kit.js"></script>
+  <script>
+  /* Follow the Crumbs: move Nighty Light's lantern round the dark room, follow the waffle crumbs, then
+     tap the place where Zippy is hiding. The trail starts at the big bitten waffle. A wrong guess wakes
+     up somebody sleepy and costs a heart. Take a while and Zippy can't help giggling.
+     The hiding places are cut out of the room and laid back over Zippy, so Zippy really goes behind them. */
+  (() => {
+    const stage = document.getElementById('stage');
+    const K = BedHeads(stage);
+    const { $, rnd, pick, clamp, shuffle, later, SFX } = K;
+    const ART = 'images/crumbs/';
+    const room = $('room'), actors = $('actors'), actorsFront = $('actors-front'), scene = $('scene'), crumbsEl = $('crumbs'), spotsEl = $('spots'), ui = $('ui'), lantern = $('lantern');
+    /* wide screens and tall screens have their own pictures of each room. The tall ones are narrower, so
+       things on them take up more of the width: size = how much bigger than on the wide ones */
+    const WIDE = { pic: { w: 2000, h: 1125 }, top: 24, bottom: 99, span: 0, size: 1, light: 1, floor: 93, begin: [90, 94] };
+    const TALL = { pic: { w: 1100, h: 1956 }, top: 10, bottom: 92, span: 100, size: 2.4, light: 2.1, floor: 84, begin: [82, 86] };
+    let shape = WIDE, ASPECT = 16 / 9;
+
+    /* finds: how many times Zippy hides. light: lantern size. gap: space between crumbs.
+       via: the trail wanders past another place first. mouse: a second trail that isn't Zippy's */
+    const NIGHTS = [
+      { finds: 2, rooms: ['kitchen'],  light: 17, gap: 5.2, title: 'Find Zippy 2 times!', tip: 'Start at the big bitten waffle and follow the crumbs. Then tap where Zippy is hiding!' },
+      { finds: 3, rooms: ['playroom'], light: 15, gap: 6,   title: 'Find Zippy 3 times!', tip: 'Zippy has zoomed into the playroom. So many places to hide!' },
+      { finds: 3, rooms: ['kitchen'],  light: 14, gap: 6.5, via: true, title: 'Find Zippy 3 times!', tip: 'Zippy is being tricky. Follow the crumbs ALL the way to the end!' },
+      { finds: 3, rooms: ['playroom'], light: 13, gap: 7,   mouse: true, title: 'Find Zippy 3 times!', tip: 'A mouse has been nibbling too! Only Zippy’s trail starts at the big waffle.' },
+      { finds: 4, rooms: ['kitchen', 'playroom'], light: 12, gap: 7.5, via: true, mouse: true, title: 'The big search: 4 times!', tip: 'Both rooms, sneaky trails and a hungry mouse. You can do it!' },
+    ];
+
+    /* the hiding places, measured on the pictures (% of the room). box: the cut-out piece (printed by
+       tools/make-bedheads-games.py). Most: Zippy pops up from behind or inside (x = middle, edge = the edge
+       Zippy rises from, w = Zippy's width). lean: Zippy leans out from behind the side instead. */
+    const ROOMS = {
+      kitchen: { lamp: { x: 54, y: 20 }, spots: {
+        fridge:  { name: 'The fridge',      box: [0.00, 17.60, 16.85, 55.11],  lean: { x: 9, y: 42, dx: 7.8, dy: 1, turn: 34 }, w: 10, door: 11 },
+        pot:     { name: 'The cooking pot', box: [16.85, 50.31, 18.65, 21.42], x: 26.1, edge: 51.8, w: 9.4 },
+        table:   { name: 'The table',       box: [34.75, 45.24, 24.20, 27.82], x: 46.9, edge: 45.5, w: 10.5 },
+        oven:    { name: 'The oven',        box: [59.25, 45.87, 14.55, 25.87], x: 66.6, edge: 46.6, w: 10 },
+        sack:    { name: 'The flour sack',  box: [74.05, 48.27, 13.15, 23.29], x: 80.9, edge: 50.2, w: 7.4 },
+        basket:  { name: 'The big basket',  box: [86.75, 49.96, 12.80, 23.02], x: 93.2, edge: 56.4, w: 7.8 },
+      } },
+      playroom: { lamp: { x: 72, y: 27 }, spots: {
+        tent:    { name: 'The tent',        box: [0.00, 20.18, 20.10, 50.84],  lean: { x: 9.4, y: 48, dx: 6.4, dy: -1, turn: 38 }, w: 9.6, door: 12 },
+        drum:    { name: 'The drum',        box: [20.65, 50.93, 11.55, 18.04], x: 26.4, edge: 52, w: 8 },
+        chair:   { name: 'The armchair',    box: [32.45, 39.20, 19.75, 29.78], x: 42.3, edge: 40, w: 10.5 },
+        castle:  { name: 'The castle',      box: [52.50, 35.73, 18.05, 32.62], x: 61.5, edge: 46, w: 8.4 },
+        toybox:  { name: 'The toy box',     box: [70.80, 52.80, 12.75, 16.09], x: 77.1, edge: 53, w: 9.4 },
+        pillows: { name: 'The pillows',     box: [83.90, 36.71, 16.10, 33.33], x: 91.8, edge: 37.6, w: 9.6 },
+      } },
+      'kitchen-tall': { lamp: { x: 67, y: 13 }, spots: {
+        fridge:  { name: 'The fridge',      box: [1.91, 18.20, 25.55, 26.43], lean: { x: 13, y: 27, dx: 11, dy: 0, turn: 34 }, w: 21, door: 27.5, base: 45.2 },
+        table:   { name: 'The table',       box: [30.09, 30.73, 38.91, 15.03], x: 50, edge: 31, w: 24, base: 47 },
+        oven:    { name: 'The oven',        box: [71.55, 30.73, 24.27, 14.06], x: 83.5, edge: 31.2, w: 20, door: 70.5, base: 45.4 },
+        pot:     { name: 'The cooking pot', box: [1.18, 47.44, 34.91, 12.78], x: 18.5, edge: 48.6, w: 20, base: 62 },
+        sack:    { name: 'The flour sack',  box: [71.45, 47.14, 26.91, 15.08], x: 85.6, edge: 49, w: 15.5, base: 63.5 },
+      } },
+      'playroom-tall': { lamp: { x: 80, y: 15 }, spots: {
+        pillows: { name: 'The pillows',     box: [2.91, 26.84, 24.91, 16.46], x: 15.5, edge: 27.5, w: 19, door: 28.5, base: 43.8 },
+        chair:   { name: 'The armchair',    box: [31.64, 27.66, 34.36, 15.90], x: 49.2, edge: 28.2, w: 22, base: 45.2 },
+        castle:  { name: 'The castle',      box: [67.45, 26.38, 29.18, 16.56], x: 82, edge: 32, w: 16, door: 66.5, base: 44 },
+        drum:    { name: 'The drum',        box: [2.36, 44.99, 27.36, 13.60], x: 15.9, edge: 46.3, w: 20, base: 60.4 },
+        toybox:  { name: 'The toy box',     box: [70.91, 47.39, 27.45, 11.15], x: 84.5, edge: 47.5, w: 21, base: 60.4 },
+      } },
+    };
+    const SURPRISES = {        // [height / width, size, what they say]
+      bunny: [1.206, 0.8, 'Just a dust bunny!'], mouse: [0.978, 0.85, 'Zzz… squeak!'], owl: [1.106, 0.85, 'Twit-twoo-yawn!'],
+      jack: [1.35, 0.72, 'Boing!'], cat: [0.631, 1.05, 'Purrr… zzz'], pirate: [1.334, 0.72, 'Arrr! Quack!'],
+    };
+    const ZIPPY_AR = 767 / 520;
+    const tallOf = (ar, w) => w * ar * ASPECT;
+
+    /* ── State ─────────────────────────────────────────────── */
+    let state = 'idle', night = 0, found = 0, totalFound = 0, wrong = 0, totalWrong = 0;
+    let where = 'kitchen', spot = null, lastSpot = null, trail = [], tried = new Set(), bag = [];
+    let view = { l: 0, w: 100 }, lx = 50, ly = 85, tx = 50, ty = 85, quiet = 0, last = 0, lightW = 17, keys = { x: 0, y: 0 }, run = 0;
+
+    const narrow = () => stage.clientWidth / stage.clientHeight < 0.9;
+    function fitRoom() {
+      const was = shape;
+      shape = narrow() ? TALL : WIDE;
+      ASPECT = shape.pic.w / shape.pic.h;
+      if (was !== shape || !spotsEl.firstChild) { setRoom(where); if (state === 'playing') hide(); }       // the screen was turned round
+      view = K.fit(room, shape);
+      lightW = NIGHTS[night].light * shape.light;
+      room.style.setProperty('--r', `${((lightW * 0.72) / 100) * room.clientWidth}px`);
+      lantern.style.setProperty('--lw', `${Math.max(24, room.clientWidth * 0.022 * shape.size)}px`);
+    }
+    const here = () => ROOMS[where + (shape === TALL ? '-tall' : '')];
+    const baseX = (s) => s.door || s.x, baseY = (s) => s.base || 75.5;
+    const inFront = (s) => shape === TALL && baseY(s) > 55;
+
+    function hud() {
+      const n = NIGHTS[night], s = $('score');
+      $('level').innerHTML = `<span class="hud-word">Night </span>${night + 1} of ${NIGHTS.length}`;
+      s.textContent = `🧇 ${found} / ${n.finds}`;
+      s.setAttribute('aria-label', `Zippy found ${found} of ${n.finds} times`);
+      s.style.setProperty('--p', `${(found / n.finds) * 100}%`);
+      s.classList.toggle('met', found >= n.finds);
+    }
+
+    function setRoom(name) {
+      where = name;
+      $('fill').src = `${ART}${name}.webp`;
+      $('bg').src = `${ART}${name}${shape === TALL ? '-tall' : ''}.webp`;
+      $('bg').alt = name === 'kitchen' ? 'A cosy plush kitchen at night' : 'A cosy plush playroom at night';
+      room.querySelectorAll('.fc-occ').forEach((e) => e.remove());
+      spotsEl.textContent = '';
+      Object.entries(here().spots).forEach(([id, s]) => {
+        const at = { left: `${s.box[0]}%`, top: `${s.box[1]}%`, width: `${s.box[2]}%`, height: `${s.box[3]}%` };
+        const o = document.createElement('img');
+        o.className = 'fc-occ'; o.dataset.occ = id; o.src = `${ART}occ-${name}${shape === TALL ? '-tall' : ''}-${id}.webp`; o.alt = '';
+        Object.assign(o.style, at);
+        if (inFront(s)) o.classList.add('is-front');
+        actorsFront.before(o);
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'fc-spot'; b.dataset.spot = id; b.setAttribute('aria-label', `Look in: ${s.name.toLowerCase()}`);
+        Object.assign(b.style, at);
+        b.addEventListener('click', (e) => { if (e.detail === 0) guess(id); });        // keyboard
+        b.addEventListener('focus', () => { if (b.matches(':focus-visible')) aimAt(baseX(s), s.box[1] + s.box[3] * 0.6); });
+        spotsEl.append(b);
+      });
+    }
+
+    /* ── The crumb trail ───────────────────────────────────── */
+    const clampX = (x) => clamp(x, view.l + 4, view.l + view.w - 4);
+    function path(points, gap) {      // evenly spaced spots along a smooth curve through the points
+      const pts = [points[0], ...points, points[points.length - 1]], dense = [];
+      for (let i = 1; i < pts.length - 2; i++) {
+        for (let t = 0; t < 1; t += 0.02) {
+          dense.push([0, 1].map((k) => { const [a, b, c, d] = [pts[i - 1][k], pts[i][k], pts[i + 1][k], pts[i + 2][k]];
+            return 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t); }));
+        }
+      }
+      dense.push(points[points.length - 1]);
+      const out = [dense[0]]; let run = 0;
+      for (let i = 1; i < dense.length; i++) {
+        run += Math.hypot(dense[i][0] - dense[i - 1][0], (dense[i][1] - dense[i - 1][1]) / ASPECT);
+        if (run >= gap) { out.push(dense[i]); run = 0; }
+      }
+      const end = points[points.length - 1], l = out[out.length - 1];
+      if (out.length > 1 && Math.hypot(end[0] - l[0], (end[1] - l[1]) / ASPECT) < gap * 0.5) out.pop();
+      out.push(end);
+      return out;
+    }
+    function addCrumb(x, y, opts = {}) {
+      const e = document.createElement('span');
+      const w = (opts.big ? 5 : rnd(1.9, 2.6)) * shape.size;
+      e.className = 'fc-crumb' + (opts.mouse ? ' is-mouse' : '');
+      e.style.cssText = `left:${x}%;top:${y}%;width:${w * (opts.mouse ? 0.72 : 1)}%;--a:${opts.big ? -12 : rnd(0, 360).toFixed(0)}deg`;
+      e.innerHTML = `<img src="${ART}${opts.big ? 'bitten' : `crumb${1 + Math.floor(Math.random() * 5)}`}.webp" alt="">`;
+      crumbsEl.append(e);
+      trail.push({ x: clampX(x), y, el: e, lit: false, ...opts });
+    }
+
+    function hide() {                // Zippy picks a place and the crumbs go down
+      const n = NIGHTS[night], R = here(), gap = n.gap * shape.size * 0.92, me = ++run;
+      stage.classList.remove('is-bright');
+      [actors, actorsFront, scene, crumbsEl, ui].forEach((e) => { e.textContent = ''; });
+      trail = []; tried = new Set(); quiet = 0;
+      const open = Object.keys(R.spots);
+      spot = pick(open.filter((id) => id !== lastSpot)); lastSpot = spot;
+      const s = R.spots[spot], end = [clampX(baseX(s)), baseY(s)];
+      // start well away from the hiding place, at the front of the floor
+      const mid = view.l + view.w / 2;
+      const sx = clampX(end[0] > mid ? rnd(view.l + view.w * 0.1, view.l + view.w * 0.28) : rnd(view.l + view.w * 0.72, view.l + view.w * 0.9));
+      const begin = [sx, rnd(...shape.begin)], pts = [begin];
+      const others = shuffle(open.filter((id) => id !== spot));
+      if (shape === TALL) {          // up the middle of the floor, between the places at the front
+        const front = open.filter((id) => baseY(R.spots[id]) > 55 && id !== spot);
+        const v = n.via && R.spots[pick(front)];
+        if (v) pts.push([clampX(baseX(v)), baseY(v) + 2]);
+        else pts.push([100 - sx, rnd(72, 76)]);
+        if (end[1] < 55) pts.push([50 + rnd(-5, 5), rnd(60, 64)], [50 + (end[0] - 50) * 0.35, 51.5]);
+        else pts.push([50 + rnd(-6, 6), rnd(70, 74)]);
+      } else if (n.via) {
+        const v = clampX(baseX(R.spots[others[0]]));
+        pts.push([v, 77.5], [(v + end[0]) / 2 + rnd(-4, 4), rnd(88, 93)]);
+      } else pts.push([sx + (end[0] - sx) * 0.35, rnd(80, 84)], [sx + (end[0] - sx) * 0.7, rnd(88, 92)]);
+      pts.push(end);
+      path(pts, gap).forEach(([x, y], i) => addCrumb(x, y, { big: i === 0 }));
+      if (n.mouse) {                  // the mouse's trail leads somewhere else, and has no big waffle
+        const t = R.spots[shape === TALL ? others.find((id) => baseY(R.spots[id]) > 55) : others[1]], m = clampX(baseX(t)), y = baseY(t);
+        const from = clampX(m + (m > mid ? -1 : 1) * view.w * 0.3);
+        path([[from, y + 7.5], [(from + m) / 2, y + 3.5], [m, y]], gap).slice(0, 5).forEach(([x, cy]) => addCrumb(x, cy, { mouse: true }));
+      }
+      lx = tx = begin[0]; ly = ty = begin[1] - 3;
+      state = 'playing'; stage.classList.add('is-playing');
+      K.say(ui, sayX(begin[0]), begin[1] - 7, 'Start here!', 'is-gold');
+      return me;
+    }
+
+    /* ── Somebody pops up from a hiding place ──────────────── */
+    function popUp(id, src, ar, w, share, ms) {
+      const s = here().spots[id], h = tallOf(ar, w), layer = inFront(s) ? actorsFront : actors;
+      const ao = s.lean ? '' : `linear-gradient(180deg, transparent ${(share * 100 - 18).toFixed(0)}%, rgba(45, 10, 40, 0.6) ${(share * 100 + 2).toFixed(0)}%)`;
+      const who = K.lit(src, { light: K.lightAt(baseX(s), 45, here().lamp, ASPECT, false), ao });
+      let box = who, up, down;
+      if (s.lean) {
+        box = document.createElement('div'); box.className = 'fc-side'; box.append(who);
+        Object.assign(box.style, { left: `${s.lean.x - w / 2}%`, top: `${s.lean.y - h / 2 + (tallOf(ZIPPY_AR, w) - h) / 2}%`, width: `${w}%` });
+        const k = share / 0.62;
+        down = 'scale(0.7)'; up = `translate(${(s.lean.dx / w) * 100 * k}%, ${(s.lean.dy / h) * 100}%) rotate(${s.lean.turn * k}deg)`;
+        box.style.transform = down;
+        layer.append(box);
+      } else {
+        const floor = s.box[1] + s.box[3] - 1.5, clip = document.createElement('div');
+        clip.className = 'fc-clip';
+        Object.assign(clip.style, { left: `${s.x - w / 2}%`, width: `${w}%`, top: `${s.edge - h}%`, height: `${floor - s.edge + h}%` });
+        clip.append(who); layer.append(clip);
+        down = 'translateY(102%)'; up = `translateY(${(1 - share) * 100}%)`;
+        who.style.transform = down; box = who;
+      }
+      void box.offsetWidth;
+      box.style.transform = up;
+      const gone = () => { const top = box.closest('.fc-clip') || box; box.style.transform = down; setTimeout(() => top.remove(), 420); };
+      if (ms) setTimeout(gone, ms);
+      return { x: s.lean ? s.lean.x + s.lean.dx * 1.5 : s.x, y: s.lean ? s.lean.y - 8 : s.edge - h * share, gone };
+    }
+    const wiggle = (id) => { const o = room.querySelector(`[data-occ="${id}"]`); o.classList.remove('is-wiggle'); void o.offsetWidth; o.classList.add('is-wiggle'); };
+    const sayX = (x) => clamp(x, view.l + view.w * 0.2, view.l + view.w * 0.8);
+
+    function guess(id) {
+      if (state !== 'playing' || tried.has(id)) return;
+      const s = here().spots[id], me = run;
+      aimAt(baseX(s), s.box[1] + s.box[3] * 0.4);
+      wiggle(id); quiet = 0;
+      if (id !== spot) {
+        tried.add(id); wrong += 1; totalWrong += 1;
+        if (!bag.length) bag = shuffle(Object.keys(SURPRISES));
+        const who = bag.pop(), [ar, size, line] = SURPRISES[who];
+        const at = popUp(id, `${ART}${who}.webp`, ar, s.w * size, s.lean ? 0.62 : 0.8, 1700);
+        K.say(ui, sayX(at.x), at.y - 1, line);
+        SFX.silly(); later(() => SFX.ouch(), 250);
+        if (K.hearts.lose() === 0) {
+          state = 'over'; stage.classList.remove('is-playing');
+          later(() => { popUp(spot, `${ART}zippy-hiding.webp`, ZIPPY_AR, here().spots[spot].w, 0.6, 1500); stage.classList.add('is-bright'); SFX.giggle(); }, 1500);
+          later(() => { SFX.sorry(); K.show('again'); }, 3300);
+        }
+        return;
+      }
+      state = 'found'; stage.classList.remove('is-playing'); stage.classList.add('is-bright');
+      found += 1; totalFound += 1; hud();
+      const at = popUp(id, `${ART}zippy-hiding.webp`, ZIPPY_AR, s.w, 0.6);
+      K.say(ui, sayX(at.x), at.y - 1, 'Mmmf… hee hee!');
+      SFX.giggle();
+      later(() => {                   // …and out Zippy jumps
+        if (me !== run) return;
+        at.gone();
+        crumbsEl.textContent = '';
+        const w = shape === TALL ? 36 : 14, x = clamp(baseX(s), view.l + w * 0.6, view.l + view.w - w * 0.6), top = shape.floor - tallOf(1.19, w);
+        scene.append(K.stand(`${ART}zippy-found.webp`, x, shape.floor, w, { alt: 'Zippy jumping out with a waffle', light: K.lightAt(x, 80, here().lamp, ASPECT, true) }));
+        K.burst(ui, x, top + 8, 14); K.say(ui, sayX(x), top - 1, pick(['You found me!', 'Ta-da!', 'Waffle?', 'How did you know?']), 'is-gold');
+        SFX.bonus();
+      }, 1050);
+      later(() => {
+        if (found < NIGHTS[night].finds) nextHide(); else nightDone();
+      }, 3000);
+    }
+
+    function nextHide() {
+      const n = NIGHTS[night], r = n.rooms[found % n.rooms.length];
+      setRoom(r); fitRoom();
+      hide();
+    }
+
+    /* ── The game loop: the lantern, the crumbs and the giggles ── */
+    function frame(now) {
+      const dt = Math.min(0.05, (now - (last || now)) / 1000);
+      last = now;
+      if (state === 'playing' && !document.hidden) {
+        if (keys.x || keys.y) aimAt(tx + keys.x * dt * 55, ty + keys.y * dt * 70);
+        const k = 1 - Math.exp(-dt * 16);
+        lx += (tx - lx) * k; ly += (ty - ly) * k;
+        for (const c of trail) {
+          if (!c.lit && Math.hypot(c.x - lx, (c.y - ly) / ASPECT) < lightW * 0.5) {
+            c.lit = true; c.el.classList.add('is-lit');
+            if (c.mouse) SFX.good(0); else SFX.good(trail.filter((o) => o.lit && !o.mouse).length - 1);
+          }
+        }
+        quiet += dt;
+        if (quiet > 13) {             // Zippy can't keep quiet for long
+          quiet = 4;
+          const s = here().spots[spot];
+          wiggle(spot); SFX.giggle();
+          popUp(spot, `${ART}zippy-hiding.webp`, ZIPPY_AR, s.w, 0.2, 700);
+          K.say(ui, sayX(baseX(s)), (s.edge || 36) - 8, 'Tee hee!');
+        }
+      }
+      room.style.setProperty('--lx', `${lx}%`); room.style.setProperty('--ly', `${ly}%`);
+      lantern.style.left = `${lx}%`; lantern.style.top = `${ly}%`;
+      requestAnimationFrame(frame);
+    }
+    function aimAt(x, y) { tx = clamp(x, view.l, view.l + view.w); ty = clamp(y, 12, 99); }
+
+    /* ── Nights ────────────────────────────────────────────── */
+    function start(n) {
+      K.initSound(); K.clearTimers(); run += 1;
+      night = n; found = 0; wrong = 0; lastSpot = null;
+      stage.querySelector('.bh-wow')?.remove();
+      stage.classList.remove('is-bright', 'is-playing');
+      [actors, actorsFront, scene, crumbsEl, ui].forEach((e) => { e.textContent = ''; });
+      K.hearts.reset(); hud(); setRoom(NIGHTS[n].rooms[0]); fitRoom();
+      $('intro-tag').textContent = `Night ${n + 1}`;
+      $('intro-title').textContent = NIGHTS[n].title;
+      $('intro-tip').textContent = NIGHTS[n].tip;
+      state = 'intro'; K.show('intro');
+      K.countdown($('count'), () => { K.show(null); hide(); });
+    }
+    function nightDone() {
+      state = 'done'; SFX.win();
+      if (night < NIGHTS.length - 1) {
+        $('done-title').textContent = `Night ${night + 1}: found you! 🧇`;
+        $('done-msg').textContent = wrong === 0 ? 'First try, every time! What a detective.' : pick(['Great following!', 'Super searching!', 'Nighty Light is so proud.']);
+        $('done-stats').textContent = `Zippy found: ${found} · Sleepyheads woken: ${wrong}`;
+        K.sparkle($('done').querySelector('.celebrate'), 20, true);
+        K.show('done');
+        return;
+      }
+      scene.textContent = ''; ui.textContent = ''; stage.classList.add('is-bright');
+      scene.append(K.stand(`${ART}waffle-feast.webp`, view.l + view.w / 2, shape === TALL ? 88 : 97, shape === TALL ? 84 : 30, { alt: 'Nighty Light and Zippy sharing a tall stack of waffles', light: K.lightAt(50, 75, here().lamp, ASPECT, true) }));
+      const wow = document.createElement('span'); wow.className = 'bh-wow'; wow.textContent = 'WAFFLES!'; stage.append(wow);
+      later(() => {
+        wow.remove();
+        $('win-stats').textContent = `Zippy found: ${totalFound} · Sleepyheads woken: ${totalWrong}`;
+        K.sparkle($('win').querySelector('.celebrate'), 40, false);
+        K.show('win');
+      }, 3400);
+    }
+
+    /* ── Controls: drag or hover to move the lantern, tap to look in a place ── */
+    let press = null;
+    function aim(e) {
+      if (state !== 'playing') return;
+      const b = room.getBoundingClientRect();
+      // on touch screens the light sits just above the finger so you can see it
+      aimAt(((e.clientX - b.left) / b.width) * 100, ((e.clientY - (e.pointerType === 'touch' ? 34 : 0) - b.top) / b.height) * 100);
+    }
+    stage.addEventListener('pointermove', (e) => { if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 14) press.moved = true; aim(e); });
+    stage.addEventListener('pointerdown', (e) => { press = { x: e.clientX, y: e.clientY, id: e.target.closest?.('.fc-spot')?.dataset.spot }; aim(e); });
+    stage.addEventListener('pointerup', () => { const p = press; press = null; if (p && p.id && !p.moved) guess(p.id); });
+    stage.addEventListener('pointercancel', () => { press = null; });
+    const DIR = { ArrowLeft: ['x', -1], ArrowRight: ['x', 1], ArrowUp: ['y', -1], ArrowDown: ['y', 1] };
+    addEventListener('keydown', (e) => { const d = DIR[e.key]; if (d && state === 'playing') { e.preventDefault(); keys[d[0]] = d[1]; } });
+    addEventListener('keyup', (e) => { const d = DIR[e.key]; if (d && keys[d[0]] === d[1]) keys[d[0]] = 0; });
+    addEventListener('blur', () => { keys = { x: 0, y: 0 }; });
+
+    const fresh = () => { totalFound = totalWrong = 0; start(0); };
+    $('btn-start').addEventListener('click', fresh);
+    $('btn-replay').addEventListener('click', fresh);
+    $('btn-next').addEventListener('click', () => start(night + 1));
+    $('btn-again').addEventListener('click', () => start(night));
+    addEventListener('resize', fitRoom);
+    K.preload(['playroom', 'zippy-hiding', 'zippy-found', 'waffle-feast', 'bitten', ...Object.keys(SURPRISES), ...Object.keys(ROOMS.playroom.spots).map((s) => `occ-playroom-${s}`)].map((n) => `${ART}${n}.webp`));
+    fitRoom(); hud(); K.show('start');
+    requestAnimationFrame(frame);
+  })();
+  </script>
+</body>
+</html>

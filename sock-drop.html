@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="js/gate.js"></script>
+  <title>Sock Drop — SNUGGAROOS</title>
+  <meta name="description" content="Zap is tipping the laundry off the shelf! Slide the basket to catch the socks, match the pairs, grab the silly surprises and dodge the stinky one.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/bedheads-games.css">
+  <style>
+  /* depth, back to front: room, missed socks, Zap, basket back (with the caught socks), falling things, basket front */
+  #floor { z-index: 1; }
+  #zap { z-index: 2; width: var(--w); translate: -50% -100%; pointer-events: none; }
+  #zap .bh-who { transform-origin: 50% 100%; animation: sd-waddle 0.5s ease-in-out infinite alternate; }
+  #zap.is-tip .bh-who { animation: sd-tip 0.34s ease; }
+  @keyframes sd-waddle { from { rotate: -2.5deg; } to { rotate: 2.5deg; translate: 0 -1.5%; } }
+  @keyframes sd-tip { 40% { rotate: 7deg; scale: 1.04 0.96; } }
+  .sd-basket { width: var(--w); translate: -50% -100%; pointer-events: none; }
+  .sd-basket > img { display: block; width: 100%; height: auto; }
+  #basket { z-index: 3; }
+  #front { z-index: 5; }
+  #front .bh-shadow { display: none; }
+  .sd-basket.is-catch { animation: sd-catch 0.28s ease; }
+  @keyframes sd-catch { 45% { scale: 1.06 0.92; } }
+  .sd-basket { transform-origin: 50% 100%; }
+  #pile { position: absolute; inset: 0; }
+  #pile img { position: absolute; width: var(--sw); height: auto; translate: -50% -50%; animation: sd-in 0.22s ease-out; }
+  @keyframes sd-in { from { transform: translateY(-60%); } }
+  #items { z-index: 4; }
+  .sd-item { position: absolute; left: 0; top: 0; will-change: transform; }
+  .sd-item img, #floor img { display: block; width: 100%; height: auto; filter: brightness(0.97) drop-shadow(0 5px 5px rgba(50, 10, 40, 0.35)); }
+  #floor > span { position: absolute; translate: -50% -100%; transition: opacity 0.6s; }
+  #floor > span.is-gone { opacity: 0; }
+  .sd-land { position: absolute; border-radius: 50%; translate: -50% -50%; aspect-ratio: 5; background: radial-gradient(ellipse closest-side, rgba(60, 12, 20, 0.5), transparent); }
+  .bh-grade { z-index: 6; }
+  #ui { z-index: 7; }
+  #scene { z-index: 4; }
+  .sd.is-slow .bh-bg { filter: saturate(0.75) brightness(0.9) hue-rotate(-12deg); }
+  .sd-legend { display: flex; justify-content: center; gap: clamp(0.5rem, 3vw, 1.3rem); margin: 0 0 0.9rem; padding: 0; list-style: none; font-weight: 800; font-size: 0.95rem; line-height: 1.2; }
+  .sd-legend li { display: grid; justify-items: center; gap: 0.3rem; color: var(--cream); flex: 1; }
+  .sd-legend span { display: flex; align-items: flex-end; gap: 2px; height: 46px; }
+  .sd-legend img { height: 44px; width: auto; }
+  @media (max-height: 480px) { .sd-legend { margin-bottom: 0.3rem; } .sd-legend span { height: 32px; } .sd-legend img { height: 30px; } }
+  </style>
+</head>
+<body class="home game-page night">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="logo" href="index.html" aria-label="Snuggaroos home">
+        <span class="logo-mark" aria-hidden="true">🌙</span>
+        SNUGGAROOS
+      </a>
+      <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav">☰</button>
+      <nav class="nav" id="nav" aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="characters.html">Characters</a>
+        <a href="games.html" aria-current="page">Games</a>
+        <a href="about.html">About</a>
+        <a href="stay-connected.html" class="nav-cta">Stay Connected</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="bh sd" id="stage" aria-label="Sock Drop game">
+      <img class="bh-fill" src="images/sock-drop/laundry-wide.webp" alt="" aria-hidden="true">
+      <div class="bh-room" id="room">
+        <img class="bh-bg" id="bg" src="images/sock-drop/laundry-wide.webp" alt="A cosy plush laundry room at night with a long wooden shelf, a moonlit window and star lights">
+        <div class="bh-layer" id="floor" aria-hidden="true"></div>
+        <div id="zap" hidden></div>
+        <div class="sd-basket" id="basket" hidden><span class="bh-shadow"></span><img src="images/sock-drop/basket.webp" alt="Your laundry basket"><div id="pile" aria-hidden="true"></div></div>
+        <div class="bh-layer" id="items" aria-hidden="true"></div>
+        <div class="sd-basket" id="front" aria-hidden="true" hidden><img src="images/sock-drop/basket-front.webp" alt=""></div>
+        <div class="bh-layer" id="scene"></div>
+        <div class="bh-grade" aria-hidden="true"></div>
+        <div class="bh-layer" id="ui"></div>
+      </div>
+      <div class="bh-shade" aria-hidden="true"></div>
+      <div class="game-hud">
+        <a class="hud-pill hud-back" href="games.html" aria-label="Back to Games">←<span class="hide-sm"> Back to Games</span></a>
+        <div class="hud-stats">
+          <span class="hud-pill hud-level" id="level"><span class="hud-word">Wash </span>1 of 5</span>
+          <span class="hud-pill hud-score" id="score" style="--p:0%">🧦 0 / 10</span>
+          <span class="hud-pill bh-hearts" role="img" aria-label="3 of 3 hearts left">❤️❤️❤️</span>
+          <button class="hud-pill hud-sound" type="button" aria-pressed="false" aria-label="Sound on. Tap to mute">🔊</button>
+        </div>
+      </div>
+      <div class="game-overlay" id="start">
+        <div class="game-card">
+          <img class="bh-cardart" src="images/sock-drop/zap-tipping.webp" alt="Zap grinning and tipping out a cardboard box">
+          <h1>Sock Drop</h1>
+          <p><b>Zap</b> is tipping the laundry off the shelf! Slide the basket to catch it.</p>
+          <ul class="sd-legend">
+            <li><span><img src="images/sock-drop/sock-hearts.webp" alt=""><img src="images/sock-drop/sock-hearts.webp" alt=""></span>Catch the socks. Pairs win back a heart!</li>
+            <li><span><img src="images/sock-drop/duck.webp" alt=""><img src="images/sock-drop/pants.webp" alt=""></span>Silly things count double</li>
+            <li><span><img src="images/sock-drop/stinky.webp" alt=""></span>Pee-yew! Let the stinky one fall</li>
+          </ul>
+          <button class="btn btn-gold" id="btn-start" type="button">Catch! 🧦</button>
+        </div>
+      </div>
+      <div class="game-overlay" id="intro" hidden>
+        <div class="game-card">
+          <span class="level-kicker" id="intro-tag"></span>
+          <h2 id="intro-title"></h2>
+          <p id="intro-tip"></p>
+          <span class="countdown" id="count" aria-live="polite">3</span>
+        </div>
+      </div>
+      <div class="game-overlay" id="again" hidden>
+        <div class="game-card" role="status" aria-live="polite">
+          <img class="bh-cardart" src="images/sock-drop/zap-oops.webp" alt="Zap shrugging in a big heap of socks">
+          <h2>Sock-splosion!</h2>
+          <p class="end-msg">Oops, socks everywhere! Zap says sorry… sort of. Have another go?</p>
+          <button class="btn btn-gold" id="btn-again" type="button">Try again 💛</button>
+        </div>
+      </div>
+      <div class="game-overlay" id="done" hidden>
+        <div class="game-card" role="status" aria-live="polite">
+          <div class="celebrate" aria-hidden="true"></div>
+          <img class="bh-cardart" src="images/sock-drop/zap-oops.webp" alt="Zap giggling in a big heap of socks">
+          <h2 id="done-title"></h2>
+          <p class="end-msg" id="done-msg"></p>
+          <p class="small bh-stats" id="done-stats"></p>
+          <button class="btn btn-gold" id="btn-next" type="button">Next wash ➜</button>
+        </div>
+      </div>
+      <div class="game-overlay game-overlay--win" id="win" hidden>
+        <div class="celebrate celebrate--big" aria-hidden="true"></div>
+        <div class="game-card" role="status" aria-live="polite">
+          <img class="bh-cardart" src="images/sock-drop/win-socks.webp" alt="Zap and Zippy laughing in a laundry basket full of socks">
+          <h2>Laundry done! 🎉</h2>
+          <p class="end-msg">You caught the lot! Now Zap and Zippy won’t get out of the basket.</p>
+          <p class="small bh-stats" id="win-stats"></p>
+          <button class="btn btn-gold" id="btn-replay" type="button">Play again 🌙</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/main.js"></script>
+  <script src="js/bedheads-kit.js"></script>
+  <script>
+  /* Sock Drop: slide the basket to catch what Zap tips off the shelf.
+     Socks count towards the wash, two matching socks make a pair (and win back a heart), silly things
+     count double, the teddy gives a heart, the clock slows time, and the stinky sock is best left to fall.
+     Wide and tall screens each have their own laundry room picture. */
+  (() => {
+    const stage = document.getElementById('stage');
+    const K = BedHeads(stage);
+    const { $, rnd, pick, clamp, later, SFX } = K;
+    const ART = 'images/sock-drop/';
+    const room = $('room'), zapEl = $('zap'), basket = $('basket'), front = $('front'), pile = $('pile'), itemsEl = $('items'), floorEl = $('floor'), ui = $('ui'), scene = $('scene');
+
+    /* fall: seconds from shelf to basket. every: seconds between drops. sway: how much things drift */
+    const WASHES = [
+      { goal: 10, fall: 2.7, every: 1.45, kinds: 3, silly: 0.12, stinky: 0,    title: 'Catch 10 socks!', tip: 'Slide the basket under the socks. Catch two the same to make a pair!' },
+      { goal: 14, fall: 2.4, every: 1.25, kinds: 4, silly: 0.2,  stinky: 0.1,  title: 'Catch 14 socks!', tip: 'Watch out for the stinky sock. Pee-yew! Let that one drop.' },
+      { goal: 18, fall: 2.15, every: 1.1, kinds: 5, silly: 0.2,  stinky: 0.13, sway: 3, title: 'Catch 18 socks!', tip: 'The window is open and the socks are fluttering about!' },
+      { goal: 22, fall: 1.95, every: 0.95, kinds: 6, silly: 0.22, stinky: 0.15, sway: 2, title: 'Catch 22 socks!', tip: 'Zap is getting faster. Catch the teddy to win back a heart!' },
+      { goal: 28, fall: 1.8, every: 0.82, kinds: 6, silly: 0.24, stinky: 0.16, sway: 3.5, title: 'The big wash: 28 socks!', tip: 'Zap has found EVERY sock in the house. Catch the clock to slow things down!' },
+    ];
+    const SOCKS = { 'sock-hearts': 1.2, 'sock-stripes': 1.21, 'sock-stars': 1.21, 'sock-dots': 1.215, 'sock-moons': 1.225, 'sock-zigzag': 1.22 };   // height / width
+    const SILLY = {
+      duck: [1.16, 'Quack!'], pants: [0.85, 'PANTS!'], waffle: [0.99, 'Breakfast!'], banana: [1.56, 'So cool!'], teapot: [0.9, 'Oooh, tea!'],
+      teddy: [1.25, 'Teddy hug!'], clock: [1.39, 'Slooow down…'],
+    };
+    const STINKY = 1.45;
+
+    /* the two rooms: shelf = top of the shelf, ground = where the basket stands, item/zap/basket = widths (% of the room) */
+    const ROOMS = {
+      wide: { src: 'laundry-wide', pic: { w: 2000, h: 1125 }, shelf: 33.2, ground: 96.5, zap: 10.2, basket: 14, item: 4.5, top: 5.5, bottom: 99, lamp: { x: 70, y: 12 }, tuck: 34 },
+      tall: { src: 'laundry-tall', pic: { w: 1100, h: 1956 }, shelf: 25.4, ground: 96.5, zap: 25, basket: 31, item: 10.5, top: 2.5, bottom: 99, lamp: { x: 75, y: 13 }, tuck: 8 },
+    };
+    let R = ROOMS.wide, view = { l: 0, w: 100 };
+    const tallOf = (ar, w) => (w * ar * R.pic.w) / R.pic.h;         // a width (% of room width) to a height (% of room height)
+
+    function fitRoom() {
+      const mode = stage.clientWidth / stage.clientHeight < 0.9 ? 'tall' : 'wide';
+      if (R !== ROOMS[mode] || !zapEl.firstChild) {
+        R = ROOMS[mode];
+        $('bg').src = `${ART}${R.src}.webp`;
+        zapEl.replaceChildren(K.lit(`${ART}zap-tipping.webp`, { alt: 'Zap tipping out a box of laundry', light: K.lightAt(50, R.shelf - 12, R.lamp, R.pic.w / R.pic.h, true) }));
+        zapEl.style.setProperty('--w', `${R.zap}%`);
+        [basket, front].forEach((b) => b.style.setProperty('--w', `${R.basket}%`));
+        pile.style.setProperty('--sw', `${(R.item / R.basket) * 100}%`);
+        zapEl.style.top = `${R.shelf}%`;
+        basket.style.top = front.style.top = `${R.ground}%`;
+        items.forEach((i) => { i.el.style.width = `${i.size * R.item}%`; });
+      }
+      view = K.fit(room, { pic: R.pic, top: R.top, bottom: R.bottom, tuck: R.tuck });
+      bx = target = clamp(target, lo(), hi());
+    }
+
+    /* ── State ─────────────────────────────────────────────── */
+    let state = 'idle', wash = 0, caught = 0, pairs = 0, sillies = 0, totalSocks = 0, totalPairs = 0, totalSilly = 0;
+    let items = [], singles = new Set(), clock = 0, last = 0, nextDrop = 0, slowUntil = 0, safeUntil = 0, dropped = 0, streak = 0;
+    let bx = 50, target = 50, keys = 0, zx = 50, zTo = 50;
+    const lo = () => view.l + R.basket * 0.5, hi = () => view.l + view.w - R.basket * 0.5;
+
+    function hud() {
+      const w = WASHES[wash], n = Math.min(caught, w.goal), s = $('score');
+      $('level').innerHTML = `<span class="hud-word">Wash </span>${wash + 1} of ${WASHES.length}`;
+      s.textContent = `🧦 ${n} / ${w.goal}`;
+      s.style.setProperty('--p', `${(n / w.goal) * 100}%`);
+      s.classList.toggle('met', n >= w.goal);
+    }
+
+    /* ── Zap tips something out ────────────────────────────── */
+    function drop() {
+      const w = WASHES[wash];
+      dropped += 1;
+      let kind = 'sock', name;
+      const r = Math.random();
+      if (dropped > 2 && r < w.stinky) { kind = 'stinky'; name = 'stinky'; }
+      else if (dropped > 2 && r < w.stinky + w.silly) {
+        kind = 'silly';
+        const bag = ['duck', 'pants', 'waffle', 'banana', 'teapot'];
+        if (K.hearts.left < 3) bag.push('teddy', 'teddy');
+        if (wash >= 2) bag.push('clock');
+        name = pick(bag);
+      } else name = pick(Object.keys(SOCKS).slice(0, w.kinds));
+      const ar = kind === 'sock' ? SOCKS[name] : kind === 'stinky' ? STINKY : SILLY[name][0];
+      const size = kind === 'sock' ? 1 : ar > 1.3 ? 1 : 1.2;
+      const el = document.createElement('span');
+      el.className = 'sd-item';
+      el.style.width = `${size * R.item}%`;
+      el.innerHTML = `<img src="${ART}${name}.webp" alt="">`;
+      itemsEl.append(el);
+      const y0 = R.shelf - tallOf(1.58, R.zap) * 0.22;              // the mouth of the box
+      items.push({ kind, name, ar, size, el, x0: zx, y0, t: 0, fall: w.fall * rnd(0.94, 1.06), sway: (w.sway || 0) * rnd(-1, 1), spin: rnd(-70, 70), phase: rnd(0, 6) });
+      zapEl.classList.remove('is-tip'); void zapEl.offsetWidth; zapEl.classList.add('is-tip');
+    }
+
+    const rimY = () => R.ground - tallOf(0.7, R.basket) * 0.72;
+
+    function bump() { [basket, front].forEach((b) => { b.classList.remove('is-catch'); void b.offsetWidth; b.classList.add('is-catch'); }); }
+
+    function catchItem(it) {
+      it.el.remove();
+      bump();
+      const y = rimY() - 3;
+      if (it.kind === 'stinky') {
+        K.say(ui, bx, y, 'Pee-yew!', 'is-ouch'); streak = 0;
+        return hurt();
+      }
+      const img = document.createElement('img');
+      img.src = `${ART}${it.name}.webp`; img.alt = '';
+      img.style.cssText = `left:${rnd(24, 76).toFixed(0)}%;top:${rnd(6, 26).toFixed(0)}%;rotate:${rnd(-50, 50).toFixed(0)}deg`;
+      pile.append(img);
+      if (pile.children.length > 9) pile.firstChild.remove();
+      if (it.kind === 'silly') {
+        caught += 2; sillies += 1;
+        let line = SILLY[it.name][1];
+        if (it.name === 'teddy' && K.hearts.gain()) line += ' ❤️';
+        if (it.name === 'clock') { slowUntil = clock + 4.5; stage.classList.add('is-slow'); }
+        K.say(ui, bx, y, line, 'is-gold'); K.burst(ui, bx, y + 2); SFX.silly();
+      } else {
+        caught += 1; totalSocks += 1; streak += 1;
+        if (singles.has(it.name)) {
+          singles.delete(it.name); pairs += 1;
+          const heart = K.hearts.gain();
+          K.say(ui, bx, y, heart ? 'A pair! ❤️' : 'A pair!', 'is-gold'); K.burst(ui, bx, y + 2); SFX.bonus();
+        } else { singles.add(it.name); SFX.good(streak - 1); }
+      }
+      hud();
+      if (caught >= WASHES[wash].goal) finish();
+    }
+
+    function missItem(it) {
+      it.el.remove();
+      const y = R.ground - rnd(0, 3), w = it.size * R.item, s = document.createElement('span');
+      s.style.cssText = `left:${it.x}%;top:${y}%;width:${w}%`;
+      s.innerHTML = `<i class="sd-land" style="left:50%;top:92%;width:110%"></i><img src="${ART}${it.name}.webp" alt="" style="position:relative;rotate:${it.name === 'stinky' ? 0 : 62}deg">`;
+      floorEl.append(s);
+      setTimeout(() => s.classList.add('is-gone'), 1300);
+      setTimeout(() => s.remove(), 2000);
+      if (it.kind === 'sock') { streak = 0; K.say(ui, clamp(it.x, view.l + 8, view.l + view.w - 8), y - 8, 'Oops!', 'is-ouch'); hurt(); }
+      else if (it.kind === 'stinky') K.say(ui, clamp(it.x, view.l + 8, view.l + view.w - 8), y - 10, 'Phew!');
+    }
+
+    function hurt() {
+      if (clock < safeUntil) return;                                // one slip never costs two hearts
+      safeUntil = clock + 1.4;
+      SFX.ouch();
+      if (K.hearts.lose() === 0) {
+        state = 'over'; stage.classList.remove('is-playing', 'is-slow');
+        later(() => { clear(); SFX.sorry(); K.show('again'); }, 900);
+      }
+    }
+
+    /* ── The game loop ─────────────────────────────────────── */
+    function step(dt) {
+      clock += dt;
+      const w = WASHES[wash];
+      const slow = clock < slowUntil ? 0.5 : 1;
+      if (slow === 1) stage.classList.remove('is-slow');
+      if (keys) target = clamp(target + keys * dt * 85, lo(), hi());
+      bx += (clamp(target, lo(), hi()) - bx) * (1 - Math.exp(-dt * 22));
+      basket.style.left = front.style.left = `${bx}%`;
+      // Zap waddles along the shelf, never too far between drops
+      const reach = view.w * 0.42;
+      const v = (view.w * 0.3 + wash * view.w * 0.045) * slow;
+      if (Math.abs(zTo - zx) < 0.6) zTo = clamp(zx + rnd(-reach, reach), view.l + R.zap * 0.62, view.l + view.w - R.zap * 0.62);
+      zx += clamp(zTo - zx, -v * dt, v * dt);
+      zapEl.style.left = `${zx}%`;
+      nextDrop -= dt * slow;
+      if (nextDrop <= 0) { drop(); nextDrop = w.every * rnd(0.85, 1.15); }
+      const rim = rimY();
+      for (const it of [...items]) {
+        it.t += (dt * slow) / it.fall;
+        const before = it.y;
+        // a little hop out of the box, then down; the speed is the same on every screen
+        it.y = it.y0 + (rim - it.y0) * (0.3 * it.t + 0.7 * it.t * it.t);
+        it.x = clamp(it.x0 + Math.sin(it.t * 5 + it.phase) * it.sway - Math.sin(it.phase) * it.sway, view.l + R.item * 0.6, view.l + view.w - R.item * 0.6);
+        const iw = it.size * R.item, pw = room.clientWidth / 100, ph = room.clientHeight / 100;
+        it.el.style.transform = `translate(${(it.x - iw / 2) * pw}px, ${(it.y - tallOf(it.ar, iw) / 2) * ph}px) rotate(${(it.spin * (it.t - 0.5)).toFixed(1)}deg) scale(${Math.min(1, 0.45 + it.t * 5).toFixed(2)})`;
+        if (before < rim && it.y >= rim && Math.abs(it.x - bx) < R.basket * 0.46 + iw * 0.15) {
+          items = items.filter((o) => o !== it); catchItem(it);
+        } else if (it.y > R.ground - 3) { items = items.filter((o) => o !== it); missItem(it); }
+        if (state !== 'playing') return;
+      }
+    }
+    function frame(now) {
+      const dt = Math.min(0.05, (now - (last || now)) / 1000);
+      last = now;
+      if (state === 'playing' && !document.hidden) step(dt);
+      requestAnimationFrame(frame);
+    }
+
+    /* ── Washes ────────────────────────────────────────────── */
+    function clear() {
+      items.forEach((i) => i.el.remove()); items = [];
+      [pile, itemsEl, floorEl, ui, scene].forEach((e) => { e.textContent = ''; });
+      stage.querySelector('.bh-wow')?.remove();
+      stage.classList.remove('is-slow');
+    }
+    function start(n) {
+      K.initSound(); K.clearTimers(); clear();
+      wash = n; caught = 0; pairs = 0; sillies = 0; dropped = 0; streak = 0; singles = new Set();
+      clock = 0; slowUntil = 0; safeUntil = 0; nextDrop = 0.4;
+      K.hearts.reset(); hud();
+      [zapEl, basket, front].forEach((e) => { e.hidden = false; });
+      fitRoom();
+      bx = target = zx = zTo = view.l + view.w / 2;
+      zapEl.style.left = basket.style.left = front.style.left = `${bx}%`;
+      const w = WASHES[n];
+      $('intro-tag').textContent = `Wash ${n + 1}`;
+      $('intro-title').textContent = w.title;
+      $('intro-tip').textContent = w.tip;
+      state = 'intro'; K.show('intro');
+      K.countdown($('count'), () => { K.show(null); state = 'playing'; stage.classList.add('is-playing'); });
+    }
+    function finish() {
+      state = 'done'; stage.classList.remove('is-playing', 'is-slow');
+      totalPairs += pairs; totalSilly += sillies;
+      items.forEach((i) => i.el.remove()); items = [];
+      SFX.win();
+      for (let i = 0; i < 4; i++) later(() => K.burst(ui, rnd(view.l + 10, view.l + view.w - 10), rnd(40, 75), 12), i * 160);
+      if (wash < WASHES.length - 1) {
+        later(() => {
+          $('done-title').textContent = `Wash ${wash + 1} done! 🧺`;
+          $('done-msg').textContent = K.hearts.left === 3 ? 'Not one sock on the floor. Amazing!' : pick(['Super catching!', 'What a basketful!', 'Zap can’t believe it!']);
+          $('done-stats').textContent = `Pairs: ${pairs} · Silly things: ${sillies}`;
+          K.sparkle($('done').querySelector('.celebrate'), 20, true);
+          K.show('done');
+        }, 1100);
+      } else {
+        later(() => {
+          [zapEl, basket, front].forEach((e) => { e.hidden = true; });
+          const w = R === ROOMS.tall ? 80 : 30;
+          scene.append(K.stand(`${ART}win-socks.webp`, view.l + view.w / 2, 97, w, { alt: 'Zap and Zippy laughing in a laundry basket overflowing with socks', light: K.lightAt(50, 70, R.lamp, R.pic.w / R.pic.h, true) }));
+          const wow = document.createElement('span'); wow.className = 'bh-wow'; wow.textContent = 'SOCK-TASTIC!'; stage.append(wow);
+          SFX.giggle();
+        }, 900);
+        later(() => {
+          stage.querySelector('.bh-wow')?.remove();
+          $('win-stats').textContent = `Socks caught: ${totalSocks} · Pairs: ${totalPairs} · Silly things: ${totalSilly}`;
+          K.sparkle($('win').querySelector('.celebrate'), 40, false);
+          K.show('win');
+        }, 4200);
+      }
+    }
+
+    /* ── Controls: mouse, finger or arrow keys ─────────────── */
+    stage.addEventListener('pointermove', aim);
+    stage.addEventListener('pointerdown', aim);
+    function aim(e) {
+      if (state !== 'playing') return;
+      const b = room.getBoundingClientRect();
+      target = clamp(((e.clientX - b.left) / b.width) * 100, lo(), hi());
+    }
+    const held = new Set();
+    addEventListener('keydown', (e) => {
+      if (state !== 'playing' || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+      e.preventDefault(); held.add(e.key); keys = held.has('ArrowRight') - held.has('ArrowLeft');
+    });
+    addEventListener('keyup', (e) => { held.delete(e.key); keys = held.has('ArrowRight') - held.has('ArrowLeft'); });
+    addEventListener('blur', () => { held.clear(); keys = 0; });
+
+    const fresh = () => { totalSocks = totalPairs = totalSilly = 0; start(0); };
+    $('btn-start').addEventListener('click', fresh);
+    $('btn-replay').addEventListener('click', fresh);
+    $('btn-next').addEventListener('click', () => start(wash + 1));
+    $('btn-again').addEventListener('click', () => start(wash));
+    addEventListener('resize', fitRoom);
+    K.preload([...Object.keys(SOCKS), ...Object.keys(SILLY), 'stinky', 'zap-oops', 'win-socks'].map((n) => `${ART}${n}.webp`));
+    fitRoom(); hud(); K.show('start');
+    requestAnimationFrame(frame);
+  })();
+  </script>
+</body>
+</html>
