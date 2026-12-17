@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="js/gate.js"></script>
+  <title>Pyjama Party — SNUGGAROOS</title>
+  <meta name="description" content="Dress a Snuggaroo in silly pyjamas, slippers and hats, then tuck them in and turn off the lamp.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/dress-up.css">
+</head>
+<body class="night">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="logo" href="index.html" aria-label="Snuggaroos home">
+        <span class="logo-mark" aria-hidden="true">🌙</span>
+        SNUGGAROOS
+      </a>
+      <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav">☰</button>
+      <nav class="nav" id="nav" aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="pillow-patch.html">Pillow Patch</a>
+        <a href="characters.html">Characters</a>
+        <a href="games.html">Games</a>
+        <a href="about.html">About</a>
+        <a href="stay-connected.html" class="nav-cta">Stay Connected</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="du" id="du" aria-label="Pyjama Party">
+      <div class="du-stage" id="du-stage">
+        <div class="du-room" id="du-room">
+          <img class="du-bg" src="images/dress-up/room.webp" alt="">
+          <canvas class="du-doll" id="du-doll" width="640" height="1120" role="img"></canvas>
+          <img class="du-blanket" src="images/dress-up/blanket.webp" alt="">
+          <div class="du-dark" aria-hidden="true"></div>
+          <div class="du-zzz" aria-hidden="true"><i>z</i><i>z</i><i>z</i></div>
+          <button class="du-lamp" id="du-lamp" type="button" aria-label="Turn off the star lamp" hidden></button>
+        </div>
+        <h1 class="du-title" id="du-title">Pyjama Party</h1>
+        <div class="du-after" id="du-after" hidden>
+          <button class="btn btn-gold" id="du-more" type="button">Dress someone else</button>
+          <a class="btn btn-ghost" href="pillow-patch.html">Pillow Patch</a>
+        </div>
+      </div>
+      <div class="du-panel" id="du-panel">
+        <div class="du-tabs" id="du-tabs" role="tablist" aria-label="What to change"></div>
+        <div class="du-opts" id="du-opts" role="tabpanel"></div>
+        <div class="du-go">
+          <button class="btn btn-ghost" id="du-mix" type="button">Surprise me</button>
+          <button class="btn btn-gold" id="du-bed" type="button">Time for bed</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/main.js"></script>
+  <script src="js/dress-up.js"></script>
+</body>
+</html>

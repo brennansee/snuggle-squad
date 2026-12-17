@@ -17,7 +17,7 @@
       links: [["follow-the-crumbs.html", "Follow the Crumbs"], ["story.html?who=snack-attack", "Snack Attack’s story"]],
       wide: { glow: [3.49, 31.48, 25, 26.94], tap: [7, 33, 20, 21] }, tall: { glow: [55.46, 31.46, 44.54, 18.02], tap: [60, 33, 38, 14.5] } },
     { id: "garden", name: "Bouncy Garden", who: ["jumpin-jammies"], say: "Jumpin Jammies has washed all the pyjamas. And bounced them dry!",
-      links: [["story.html?who=jumpin-jammies", "Jumpin Jammies’ story"]],
+      links: [["dress-up.html", "Pyjama Party"], ["story.html?who=jumpin-jammies", "Jumpin Jammies’ story"]],
       wide: { glow: [37.97, 34.44, 13.02, 21.02], tap: [38, 37, 28, 23] }, tall: { glow: [52.5, 49.95, 31.94, 16.04], tap: [22, 51, 60, 13.5] } },
     { id: "fort", name: "Pillow Fort", who: ["peek", "boo"], say: "Peek is hiding. Boo is hiding too. But Boo can’t stop giggling.",
       links: [["peekaboo.html", "Play Peek-a-Boo"], ["story.html?who=peek", "Peek’s story"], ["story.html?who=boo", "Boo’s story"]],

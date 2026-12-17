@@ -1,0 +1,65 @@
+/* Pyjama Party (dress-up.html). The figure is drawn on a canvas by js/dress-up.js;
+   everything in the room is placed in % of the bedroom picture. */
+.du { display: grid; grid-template-columns: minmax(0, 1fr) clamp(20rem, 30vw, 27rem); height: calc(100vh - 5.2rem); height: calc(100svh - 5.2rem); min-height: 30rem; background: #2d0f36; transition: grid-template-columns 0.8s; }
+.du.is-bed { grid-template-columns: minmax(0, 1fr) 0rem; }
+.du-stage { position: relative; overflow: hidden; isolation: isolate; }
+.du-room { position: absolute; left: 0; top: 0; width: var(--w, 100%); aspect-ratio: 3 / 2; translate: var(--x, 0) var(--y, 0); }
+.du.is-bed .du-room { transition: translate 1.1s ease; }
+.du-room > * { position: absolute; }
+.du-bg { inset: 0; width: 100%; height: 100%; max-width: none; }
+.du-doll { left: 50%; bottom: 2.5%; height: 90%; width: auto; translate: -50% 0; z-index: 3; transform-origin: 50% 96%; filter: drop-shadow(0 10px 9px rgba(50, 5, 40, 0.5)); cursor: pointer; }
+.du-blanket { left: 21.19%; top: 39.29%; width: 57.62%; z-index: 2; pointer-events: none; }
+.du-doll.in-bed { z-index: 1; bottom: var(--bed); height: 70%; filter: none; animation: du-breathe 5s ease-in-out infinite; cursor: default; }
+@keyframes du-breathe { 50% { transform: translateY(-0.5%) scale(1.006); } }
+.du-dark { inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity 2.6s; mix-blend-mode: multiply; background: radial-gradient(ellipse 34% 46% at 50% 20%, #8f8fe0, #3a3380 70%, #231c58); }
+.is-dark .du-dark { opacity: 1; }
+.du-dark::after { content: ""; position: absolute; left: 23%; top: 36.5%; width: 17%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, #221c50 45%, transparent); opacity: 0; transition: opacity 1.4s; }
+.is-dark .du-dark::after { opacity: 0.9; }
+.du-lamp { left: 23.1%; top: 36.5%; width: 12%; aspect-ratio: 1; translate: -50% -50%; z-index: 5; padding: 0; border: 0; border-radius: 50%; cursor: pointer; background: none; animation: du-lamp 1.7s ease-in-out infinite; }
+.du-lamp[hidden] { display: none; }
+@keyframes du-lamp { 0%, 100% { box-shadow: 0 0 0 4px rgba(255, 240, 170, 0.9), 0 0 24px 6px rgba(255, 220, 110, 0.5); } 50% { box-shadow: 0 0 0 12px rgba(255, 240, 170, 0.35), 0 0 60px 26px rgba(255, 220, 110, 0.75); } }
+.du-zzz { left: 59%; top: 20%; z-index: 5; opacity: 0; pointer-events: none; }
+.is-dark .du-zzz { opacity: 1; }
+.du-zzz i { position: absolute; font-style: normal; font-weight: 900; font-size: clamp(1.4rem, 3vw, 2.6rem); color: #d9ddff; opacity: 0; animation: du-z 4.8s ease-out infinite; }
+.du-zzz i:nth-child(2) { animation-delay: 1.6s; } .du-zzz i:nth-child(3) { animation-delay: 3.2s; }
+@keyframes du-z { 0% { opacity: 0; transform: scale(0.5); } 25% { opacity: 0.9; } 100% { opacity: 0; transform: translate(3.4rem, -5rem) scale(1.4) rotate(12deg); } }
+
+.du-title { position: absolute; left: 0; right: 0; top: 0.9rem; z-index: 6; margin: 0; padding-inline: 1rem; text-align: center; color: #ffdc5e; font-weight: 900; font-size: clamp(1.5rem, 3.2vw, 2.9rem); line-height: 1.1; text-shadow: 0 2px 0 #4a1340, 0 0 26px rgba(50, 5, 45, 0.95); text-wrap: balance; }
+.du-after { position: absolute; left: 0; right: 0; bottom: 1.4rem; z-index: 6; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.9rem; animation: du-in 1.5s 1.5s ease both; }
+.du-after[hidden] { display: none; }
+@keyframes du-in { from { opacity: 0; } }
+
+.du-panel { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 0.9rem; min-width: 0; overflow: hidden; padding: 1rem; background: linear-gradient(170deg, #5a2463, #371040); }
+.is-bed .du-panel { visibility: hidden; padding-inline: 0; transition: visibility 0s 0.6s; }
+.du-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.3rem; }
+.du-tabs button { border: 0; cursor: pointer; min-height: 2.9rem; padding: 0.3rem 0.1rem; border-radius: 14px; font-family: var(--font-display); font-weight: 800; font-size: 0.9rem; color: #f3dcef; background: rgba(255, 255, 255, 0.09); }
+.du-tabs button[aria-selected="true"] { color: #4a1340; background: linear-gradient(180deg, #ffe596, #ffb547); }
+.du-opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.4rem, 1fr)); grid-auto-rows: max-content; gap: 0.7rem; overflow-y: auto; padding: 5px; overscroll-behavior: contain; }
+.du-opts button { position: relative; border: 0; cursor: pointer; padding: 0; aspect-ratio: 1; overflow: hidden; border-radius: 20px; background: radial-gradient(circle at 50% 38%, #8a4b92, #57215f); box-shadow: 0 5px 14px rgba(20, 0, 25, 0.35); display: grid; place-items: center; transition: transform 0.15s; -webkit-tap-highlight-color: transparent; }
+.du-opts button:active { transform: scale(0.94); }
+.du-opts button[aria-pressed="true"] { box-shadow: 0 0 0 4px #ffd84d, 0 0 22px rgba(255, 216, 77, 0.5); }
+.du-opts img { width: 80%; max-height: 80%; object-fit: contain; filter: drop-shadow(0 5px 6px rgba(30, 0, 30, 0.4)); }
+.du-opts canvas { width: 100%; height: 100%; }
+.du-opts .du-none svg { width: 44%; stroke: #f0cfe9; stroke-width: 2.4; fill: none; stroke-linecap: round; }
+.du-go { display: grid; grid-template-columns: 1fr 1.25fr; gap: 0.7rem; padding-bottom: 0.4rem; }
+.du-go .btn { padding: 0.8rem 0.4rem; font-size: 1.08rem; }
+
+@media (max-width: 760px) and (orientation: portrait) {
+  .du { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; }
+  .du.is-bed { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) 0; }
+  .is-bed .du-panel { display: none; }
+  .du-panel { padding: 0.7rem 0.7rem 0.6rem; gap: 0.6rem; }
+  .du-opts { display: flex; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  .du-opts button { flex: none; width: 6rem; }
+  .du-tabs button { font-size: 0.8rem; }
+}
+/* phones held sideways */
+@media (max-height: 480px) {
+  body:has(.du) .site-header { display: none; }
+  .du { height: 100vh; height: 100svh; min-height: 0; grid-template-columns: minmax(0, 1fr) 19rem; }
+  .du-panel { padding: 0.5rem; gap: 0.4rem; } .du-tabs button { min-height: 2.2rem; font-size: 0.78rem; }
+  .du-opts { grid-template-columns: repeat(3, 1fr); gap: 0.45rem; }
+  .du-go .btn { padding: 0.45rem 0.3rem; font-size: 0.95rem; } .du-title { font-size: 1.3rem; top: 0.4rem; }
+  .du-after { bottom: 0.7rem; } .du-after .btn { padding: 0.5rem 1.1rem; font-size: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) { .du-doll.in-bed, .du-zzz i, .du-lamp { animation: none; } .du-zzz i { opacity: 0.8; } .du-zzz i:nth-child(2) { left: 1.4rem; top: -1.6rem; } .du-zzz i:nth-child(3) { left: 2.8rem; top: -3.4rem; } }
